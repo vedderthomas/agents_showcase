@@ -7,7 +7,7 @@ export const AgencyAgents = {
     UWV: {
         id: 'UWV',
         name: 'UWV',
-        icon: '🏢',
+        icon: '🏛️',
         color: '#0077FF',
         description: 'Uitvoeringsinstituut Werknemersverzekeringen',
         analyze: (story) => {
@@ -18,46 +18,46 @@ export const AgencyAgents = {
                 rights.push({
                     id: 'ww',
                     title: 'WW-uitkering',
-                    description: 'Tijdelijk inkomen bij werkloosheid.',
-                    amount: '€1.750,00',
+                    description: 'U heeft mogelijk recht op een WW-uitkering als u verzekerd bent voor werkloosheid en minimaal 26 weken heeft gewerkt in de afgelopen 36 weken. De uitkering is de eerste 2 maanden 75% van uw dagloon, daarna 70%.',
+                    amount: '75% / 70% dagloon',
                     frequency: 'per maand',
                     status: 'ready',
-                    confidence: 0.95
+                    confidence: 0.95,
+                    obligations: ['Inschrijven als werkzoekende (binnen 2 dagen)', 'Sollicitatieplicht (4x per 4 weken)', 'Taken werkmap invullen']
                 });
             }
 
-            if (lowerStory.includes('ziek') || lowerStory.includes('arbeidsongeschikt')) {
+            if (lowerStory.includes('ziek') || lowerStory.includes('arbeidsongeschikt') || lowerStory.includes('burnout')) {
                 rights.push({
                     id: 'zw',
                     title: 'Ziektewet-uitkering',
-                    description: 'Inkomen bij ziekte zonder werkgever.',
-                    amount: '€1.600,00',
-                    frequency: 'per maand',
+                    description: 'Als u ziek bent en geen werkgever heeft (bijv. uitzendkracht of tijdens WW), heeft u recht op Ziektewet. U ontvangt meestal 70% van uw dagloon.',
+                    amount: '70% dagloon',
+                    frequency: 'per week',
                     status: 'analyzing',
                     confidence: 0.85
                 });
             }
 
-            return new Promise(resolve => setTimeout(() => resolve(rights), 100));
+            return new Promise(resolve => setTimeout(() => resolve(rights), 600));
         }
     },
     Belastingdienst: {
         id: 'Belastingdienst',
         name: 'Belastingdienst',
         icon: '💶',
-        color: '#1D1D1B', // Official dark blue/black
+        color: '#1D1D1B',
         description: 'Toeslagen en Belastingen',
         analyze: (story) => {
             const rights = [];
             const lowerStory = story.toLowerCase();
 
-            // Almost always check for toeslagen in distress situations
-            if (lowerStory.includes('huur') || lowerStory.includes('inkomen gedaald') || lowerStory.includes('weinig geld')) {
+            if (lowerStory.includes('huur') || lowerStory.includes('inkomen gedaald') || lowerStory.includes('weinig geld') || lowerStory.includes('baan kwijt')) {
                 rights.push({
                     id: 'huurtoeslag',
                     title: 'Huurtoeslag',
-                    description: 'Bijdrage in de huurkosten.',
-                    amount: '€380,00',
+                    description: 'Bij een lager inkomen heeft u mogelijk recht op huurtoeslag. Uw huur mag niet hoger zijn dan €879,66 (2024) en uw vermogen niet hoger dan €36.952.',
+                    amount: 'Max. €450,00',
                     frequency: 'per maand',
                     status: 'ready',
                     confidence: 0.90
@@ -66,27 +66,27 @@ export const AgencyAgents = {
                 rights.push({
                     id: 'zorgtoeslag',
                     title: 'Zorgtoeslag',
-                    description: 'Bijdrage in de zorgverzekering.',
-                    amount: '€123,00',
+                    description: 'Tegemoetkoming in de kosten van uw zorgverzekering. Voor alleenstaanden is de inkomensgrens ca. €37.000 per jaar.',
+                    amount: 'Max. €123,00',
                     frequency: 'per maand',
                     status: 'ready',
                     confidence: 0.98
                 });
             }
 
-            if (lowerStory.includes('kind') || lowerStory.includes('kinderen') || lowerStory.includes('gezin')) {
+            if (lowerStory.includes('kind') || lowerStory.includes('kinderen') || lowerStory.includes('gezin') || lowerStory.includes('zwanger')) {
                 rights.push({
                     id: 'kgb',
                     title: 'Kindgebonden Budget',
-                    description: 'Bijdrage voor kosten van kinderen.',
-                    amount: '€450,00',
+                    description: 'Extra bijdrage naast de kinderbijslag. De hoogte hangt af van uw inkomen en het aantal kinderen. Alleenstaande ouders krijgen een extra kopje.',
+                    amount: 'Inkomensafhankelijk',
                     frequency: 'per maand',
                     status: 'ready',
                     confidence: 0.92
                 });
             }
 
-            return new Promise(resolve => setTimeout(() => resolve(rights), 100)); // Takes a bit longer
+            return new Promise(resolve => setTimeout(() => resolve(rights), 800));
         }
     },
     Gemeente: {
@@ -99,13 +99,13 @@ export const AgencyAgents = {
             const rights = [];
             const lowerStory = story.toLowerCase();
 
-            if (lowerStory.includes('geld op') || lowerStory.includes('geen inkomen') || lowerStory.includes('rekeningen')) {
+            if (lowerStory.includes('geld op') || lowerStory.includes('geen inkomen') || lowerStory.includes('rekeningen') || lowerStory.includes('schuld')) {
                 rights.push({
                     id: 'bijstand',
-                    title: 'Bijstandsuitkering',
-                    description: 'Ondersteuning voor levensonderhoud.',
-                    amount: 'Aanvullend',
-                    frequency: 'indien nodig',
+                    title: 'Participatiewet (Bijstand)',
+                    description: 'Vangnet als u niet in uw eigen levensonderhoud kunt voorzien. Let op: vermogensgrens is €7.575 (alleenstaande). Kostendelersnorm kan van toepassing zijn.',
+                    amount: 'Aanvullend tot sociaal minimum',
+                    frequency: 'per maand',
                     status: 'pending_review',
                     confidence: 0.70
                 });
@@ -113,33 +113,45 @@ export const AgencyAgents = {
                 rights.push({
                     id: 'kwijtschelding',
                     title: 'Kwijtschelding Belastingen',
-                    description: 'Vrijstelling gemeentelijke belastingen.',
-                    amount: '€450,00',
+                    description: 'Mogelijk hoeft u gemeentelijke belastingen (afval, riool) en waterschapsbelasting niet te betalen bij een inkomen op bijstandsniveau.',
+                    amount: 'Variabel',
                     frequency: 'eenmalig',
                     status: 'ready',
                     confidence: 0.88
                 });
             }
 
-            return new Promise(resolve => setTimeout(() => resolve(rights), 100));
+            if (lowerStory.includes('schuld') || lowerStory.includes('deurwaarder') || lowerStory.includes('achterstand')) {
+                rights.push({
+                    id: 'schuldhulp',
+                    title: 'Schuldhulpverlening',
+                    description: 'De gemeente kan helpen bij problematische schulden via een minnelijk traject of saneringskrediet. Het doel is een schuldenvrije toekomst binnen 18 maanden.',
+                    amount: 'Hulpverlening',
+                    frequency: 'traject',
+                    status: 'ready',
+                    confidence: 0.95
+                });
+            }
+
+            return new Promise(resolve => setTimeout(() => resolve(rights), 700));
         }
     },
     SVB: {
         id: 'SVB',
         name: 'SVB',
         icon: '👨‍👩‍👧',
-        color: '#673AB7', // Deep Purple
+        color: '#673AB7',
         description: 'Sociale Verzekeringsbank',
         analyze: (story) => {
             const rights = [];
             const lowerStory = story.toLowerCase();
 
-            if (lowerStory.includes('kind') || lowerStory.includes('baby') || lowerStory.includes('gezin')) {
+            if (lowerStory.includes('kind') || lowerStory.includes('baby') || lowerStory.includes('gezin') || lowerStory.includes('zwanger')) {
                 rights.push({
                     id: 'kinderbijslag',
                     title: 'Kinderbijslag',
-                    description: 'Bijdrage voor de kosten van kinderen.',
-                    amount: '€269,00',
+                    description: 'Voor kinderen van 0-5 jaar: €279,49. 6-11 jaar: €339,38. 12-17 jaar: €399,27 (bedragen per kwartaal, 2024).',
+                    amount: '€279 - €399',
                     frequency: 'per kwartaal',
                     status: 'ready',
                     confidence: 0.99
@@ -150,22 +162,22 @@ export const AgencyAgents = {
                 rights.push({
                     id: 'aow',
                     title: 'AOW-pensioen',
-                    description: 'Basisinkomen voor ouderen.',
-                    amount: '€1.350,00',
+                    description: 'Basisinkomen vanaf uw AOW-leeftijd. Voor alleenstaanden is dit ca. €1.460 netto per maand (incl. vakantiegeld).',
+                    amount: '€1.460,00',
                     frequency: 'per maand',
                     status: 'analyzing',
                     confidence: 0.90
                 });
             }
 
-            return new Promise(resolve => setTimeout(() => resolve(rights), 100));
+            return new Promise(resolve => setTimeout(() => resolve(rights), 500));
         }
     },
     DUO: {
         id: 'DUO',
         name: 'DUO',
         icon: '🎓',
-        color: '#FF9800', // Orange
+        color: '#FF9800',
         description: 'Dienst Uitvoering Onderwijs',
         analyze: (story) => {
             const rights = [];
@@ -174,23 +186,23 @@ export const AgencyAgents = {
             if (lowerStory.includes('studie') || lowerStory.includes('opleiding') || lowerStory.includes('omscholing') || lowerStory.includes('leren')) {
                 rights.push({
                     id: 'levenlangleren',
-                    title: 'STAP-budget / Levenlangleren',
-                    description: 'Budget voor omscholing en cursussen.',
-                    amount: '€1.000,00',
-                    frequency: 'per jaar',
+                    title: 'Levenlanglerenkrediet',
+                    description: 'Wilt u een opleiding volgen maar heeft u geen recht meer op reguliere studiefinanciering? U kunt tot uw 55e lenen voor collegegeld.',
+                    amount: 'Krediet',
+                    frequency: 'per maand',
                     status: 'ready',
                     confidence: 0.85
                 });
             }
 
-            return new Promise(resolve => setTimeout(() => resolve(rights), 100));
+            return new Promise(resolve => setTimeout(() => resolve(rights), 400));
         }
     },
     CJIB: {
         id: 'CJIB',
         name: 'CJIB',
         icon: '⚖️',
-        color: '#795548', // Brown
+        color: '#795548',
         description: 'Centraal Justitieel Incassobureau',
         analyze: (story) => {
             const rights = [];
@@ -199,41 +211,41 @@ export const AgencyAgents = {
             if (lowerStory.includes('schuld') || lowerStory.includes('boete') || lowerStory.includes('betalingsregeling')) {
                 rights.push({
                     id: 'betalingsregeling',
-                    title: 'Betalingsregeling',
-                    description: 'Persoonlijke regeling voor openstaande boetes.',
-                    amount: 'Variabel',
+                    title: 'Betalingsregeling CJIB',
+                    description: 'Voor verkeersboetes kunt u vaak in termijnen betalen. Let op: voor strafrechtelijke boetes gelden strengere regels.',
+                    amount: 'Op maat',
                     frequency: 'per maand',
                     status: 'pending_review',
                     confidence: 0.95
                 });
             }
 
-            return new Promise(resolve => setTimeout(() => resolve(rights), 100));
+            return new Promise(resolve => setTimeout(() => resolve(rights), 300));
         }
     },
     CAK: {
         id: 'CAK',
         name: 'CAK',
         icon: '🏥',
-        color: '#E91E63', // Pink
+        color: '#E91E63',
         description: 'Centraal Administratie Kantoor',
         analyze: (story) => {
             const rights = [];
             const lowerStory = story.toLowerCase();
 
-            if (lowerStory.includes('zorg') || lowerStory.includes('hulp') || lowerStory.includes('wmo')) {
+            if (lowerStory.includes('zorg') || lowerStory.includes('hulp') || lowerStory.includes('wmo') || lowerStory.includes('verpleeghuis')) {
                 rights.push({
                     id: 'eigen_bijdrage',
-                    title: 'Herberekening Eigen Bijdrage',
-                    description: 'Check op verlaging eigen bijdrage Wmo/Wlz.',
-                    amount: '€19,00',
+                    title: 'Eigen Bijdrage Wmo/Wlz',
+                    description: 'Voor hulp vanuit de Wmo betaalt u een abonnementstarief van max. €19,00 per maand. Voor Wlz is dit inkomensafhankelijk.',
+                    amount: '€19,00 / variabel',
                     frequency: 'per maand',
                     status: 'analyzing',
                     confidence: 0.80
                 });
             }
 
-            return new Promise(resolve => setTimeout(() => resolve(rights), 100));
+            return new Promise(resolve => setTimeout(() => resolve(rights), 400));
         }
     }
 };

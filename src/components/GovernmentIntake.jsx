@@ -172,19 +172,34 @@ const GovernmentIntake = () => {
     };
 
     // --- 3. Application Logic ---
-    const handleApply = (reg) => {
-        setMessages(prev => [...prev, { type: 'user', text: `Start aanvraag voor ${reg.title}.` }]);
+    const [selectedIds, setSelectedIds] = useState([]);
+
+    // --- 3. Application Logic ---
+    const toggleSelection = (id) => {
+        setSelectedIds(prev =>
+            prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
+        );
+    };
+
+    const handleBulkApply = () => {
+        if (selectedIds.length === 0) return;
+
+        const selectedRegs = regulations.filter(r => selectedIds.includes(r.id));
+        const names = selectedRegs.map(r => r.title).join(', ');
+
+        setMessages(prev => [...prev, { type: 'user', text: `Start aanvraag voor: ${names}.` }]);
 
         setTimeout(() => {
-            setMessages(prev => [...prev, { type: 'ai', text: `Ik zet de aanvraag klaar bij ${reg.org}. Een moment...` }]);
+            setMessages(prev => [...prev, { type: 'ai', text: `Ik zet de ${selectedIds.length} aanvragen klaar bij de betreffende instanties. Een moment...` }]);
 
             setTimeout(() => {
-                setMessages(prev => [...prev, { type: 'system', text: `🚀 Aanvraag verstuurd naar ${reg.org} API...` }]);
+                setMessages(prev => [...prev, { type: 'system', text: `🚀 Batch verwerking gestart...` }]);
 
                 setTimeout(() => {
-                    setMessages(prev => [...prev, { type: 'system', text: `✅ Bevestiging ontvangen: Dossier #${Math.floor(Math.random() * 10000)} aangemaakt.` }]);
-                    setRegulations(prev => prev.map(r => r.id === reg.id ? { ...r, status: 'Aangevraagd' } : r));
-                }, 1200);
+                    setMessages(prev => [...prev, { type: 'system', text: `✅ Alle aanvragen succesvol ingediend.` }]);
+                    setRegulations(prev => prev.map(r => selectedIds.includes(r.id) ? { ...r, status: 'Aangevraagd' } : r));
+                    setSelectedIds([]); // Reset selection
+                }, 1500);
             }, 1000);
         }, 600);
     };
@@ -317,21 +332,21 @@ const GovernmentIntake = () => {
                     }
 
                     .data-section-title {
-                        font-size: 0.8rem; color: #6b778c; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;
-                        margin: 20px 0 10px 0; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 4px;
+                        font-size: 0.7rem; color: #6b778c; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
+                        margin: 16px 0 8px 0; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 4px;
                     }
 
                     .data-card {
                         background: rgba(255,255,255,0.6);
                         border: 1px solid rgba(0,0,0,0.05);
-                        border-radius: 12px;
-                        padding: 12px;
-                        margin-bottom: 8px;
+                        border-radius: 8px;
+                        padding: 8px 12px;
+                        margin-bottom: 6px;
                         transition: transform 0.2s;
                     }
-                    .data-card:hover { transform: translateY(-2px); background: white; }
-                    .data-label { font-size: 0.75rem; color: #6b778c; text-transform: uppercase; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 4px; }
-                    .data-value { font-size: 1.1rem; color: #172b4d; font-weight: 600; }
+                    .data-card:hover { transform: translateY(-1px); background: white; }
+                    .data-label { font-size: 0.65rem; color: #6b778c; text-transform: uppercase; font-weight: 600; margin-bottom: 2px; letter-spacing: 0.3px; }
+                    .data-value { font-size: 0.85rem; color: #172b4d; font-weight: 500; }
 
                     /* Center Panel: Chat */
                     .chat-section {
@@ -375,10 +390,10 @@ const GovernmentIntake = () => {
                     
                     .message-bubble {
                         max-width: 80%;
-                        padding: 18px 24px;
-                        border-radius: 20px;
-                        line-height: 1.6;
-                        font-size: 1.05rem;
+                        padding: 12px 16px;
+                        border-radius: 16px;
+                        line-height: 1.5;
+                        font-size: 0.9rem;
                         position: relative;
                         animation: fadeIn 0.3s ease-out;
                     }
@@ -403,33 +418,33 @@ const GovernmentIntake = () => {
                         color: #5e6c84; 
                         align-self: center; 
                         text-align: center; 
-                        font-size: 0.9rem; 
-                        padding: 8px 16px; 
+                        font-size: 0.75rem; 
+                        padding: 6px 12px; 
                         border-radius: 100px;
                         border: 1px solid rgba(0,0,0,0.05);
                     }
 
                     .input-area { 
-                        padding: 24px; 
+                        padding: 16px; 
                         background: rgba(255,255,255,0.8); 
                         border-top: 1px solid rgba(0,0,0,0.05); 
                         display: flex; 
                         flex-direction: column;
-                        gap: 16px; 
+                        gap: 12px; 
                     }
                     
                     .suggestions-row {
                         display: flex;
-                        gap: 10px;
+                        gap: 8px;
                         overflow-x: auto;
                         padding-bottom: 4px;
                     }
                     .suggestion-chip {
                         background: white;
                         border: 1px solid #dfe1e6;
-                        padding: 8px 16px;
-                        border-radius: 20px;
-                        font-size: 0.85rem;
+                        padding: 6px 12px;
+                        border-radius: 16px;
+                        font-size: 0.75rem;
                         color: #42526e;
                         cursor: pointer;
                         white-space: nowrap;
@@ -443,14 +458,14 @@ const GovernmentIntake = () => {
                         transform: translateY(-1px);
                     }
 
-                    .input-wrapper { display: flex; gap: 12px; }
+                    .input-wrapper { display: flex; gap: 10px; }
                     .input-field { 
                         flex: 1; 
-                        padding: 16px; 
+                        padding: 12px; 
                         border: 2px solid transparent; 
                         background: white;
-                        border-radius: 16px; 
-                        font-size: 1rem; 
+                        border-radius: 12px; 
+                        font-size: 0.9rem; 
                         outline: none; 
                         transition: all 0.2s; 
                         box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
@@ -458,14 +473,14 @@ const GovernmentIntake = () => {
                     .input-field:focus { border-color: #0052cc; box-shadow: 0 0 0 4px rgba(0, 82, 204, 0.1); }
                     
                     .send-btn { 
-                        padding: 0 32px; 
+                        padding: 0 24px; 
                         background: #0052cc; 
                         color: white; 
                         border: none; 
-                        border-radius: 16px; 
+                        border-radius: 12px; 
                         cursor: pointer; 
                         font-weight: 700; 
-                        font-size: 1rem; 
+                        font-size: 0.9rem; 
                         transition: all 0.2s; 
                         box-shadow: 0 4px 12px rgba(0, 82, 204, 0.2);
                     }
@@ -474,121 +489,181 @@ const GovernmentIntake = () => {
                     /* Right Panel: Rights */
                     .rights-section {
                         width: 400px;
-                        padding: 24px;
+                        padding: 20px;
                         overflow-y: auto;
                     }
 
                     .regulation-card { 
                         background: white; 
-                        padding: 24px; 
-                        border-radius: 20px; 
-                        margin-bottom: 20px; 
-                        box-shadow: 0 4px 16px rgba(0,0,0,0.05); 
-                        border: 1px solid rgba(0,0,0,0.05); 
-                        transition: all 0.3s ease; 
+                        padding: 16px; 
+                        border-radius: 12px; 
+                        margin-bottom: 12px; 
+                        box-shadow: 0 2px 8px rgba(0,0,0,0.05); 
+                        border: 2px solid transparent; 
+                        transition: all 0.2s ease; 
                         position: relative;
                         overflow: hidden;
+                        cursor: pointer;
+                        display: flex;
+                        gap: 12px;
                     }
-                    .regulation-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.1); }
+                    .regulation-card:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
+                    .regulation-card.selected { border-color: #0052cc; background: #f0f7ff; }
                     
-                    .reg-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
-                    .reg-title { font-weight: 800; color: #172b4d; font-size: 1.2rem; line-height: 1.3; }
-                    .reg-org { font-size: 0.85rem; color: #6b778c; font-weight: 600; margin-top: 4px; text-transform: uppercase; }
-                    .reg-icon { font-size: 2.5rem; opacity: 0.9; }
-                    
-                    .reg-amount { font-size: 2rem; font-weight: 800; color: #0052cc; margin-bottom: 4px; letter-spacing: -1px; }
-                    .reg-freq { font-size: 0.9rem; color: #6b778c; font-weight: 500; margin-bottom: 16px; }
-                    .reg-desc { font-size: 1rem; color: #42526e; line-height: 1.6; margin-bottom: 24px; }
-                    
-                    .apply-btn { 
-                        width: 100%; 
-                        padding: 14px; 
-                        background: #36b37e; 
-                        color: white; 
-                        border: none; 
-                        border-radius: 12px; 
-                        font-weight: 700; 
-                        cursor: pointer; 
-                        font-size: 1rem; 
-                        transition: all 0.2s; 
-                        box-shadow: 0 4px 12px rgba(54, 179, 126, 0.2);
+                    .checkbox-wrapper { display: flex; align-items: flex-start; padding-top: 4px; }
+                    .custom-checkbox {
+                        width: 20px; height: 20px;
+                        border: 2px solid #dfe1e6;
+                        border-radius: 6px;
+                        display: flex; align-items: center; justify-content: center;
+                        background: white;
+                        color: white;
+                        font-size: 0.8rem;
+                        font-weight: 800;
+                        transition: all 0.2s;
                     }
-                    .apply-btn:hover { background: #00875a; transform: translateY(-2px); }
-                    
-                    .status-badge { 
-                        display: flex; align-items: center; justify-content: center; gap: 8px;
-                        width: 100%; padding: 14px; 
-                        background: #e3fcef; color: #006644; 
-                        text-align: center; border-radius: 12px; 
-                        font-weight: 700; border: 1px solid #abf5d1; 
-                    }
+                    .custom-checkbox.checked { background: #0052cc; border-color: #0052cc; }
 
-                    .typing-indicator { text-align: center; color: #6b778c; font-style: italic; margin-top: 10px; font-weight: 500; }
+                    .reg-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
+                    .reg-title { font-weight: 800; color: #172b4d; font-size: 0.9rem; line-height: 1.3; }
+                    .reg-org { font-size: 0.65rem; color: #6b778c; font-weight: 600; margin-top: 2px; text-transform: uppercase; }
+                    .reg-icon { font-size: 1.5rem; opacity: 0.9; }
+                    
+                    .reg-amount { font-size: 1.2rem; font-weight: 800; color: #0052cc; margin-bottom: 2px; letter-spacing: -0.5px; }
+                    .reg-freq { font-size: 0.7rem; color: #6b778c; font-weight: 500; margin-bottom: 8px; }
+                    .reg-desc { font-size: 0.75rem; color: #42526e; line-height: 1.4; margin-bottom: 0; }
+                    
+                    .bulk-action-bar {
+                        position: absolute; bottom: 0; left: 0; right: 0;
+                        padding: 16px;
+                        background: rgba(255,255,255,0.9);
+                        backdrop-filter: blur(8px);
+                        border-top: 1px solid rgba(0,0,0,0.05);
+                        display: flex; justify-content: center;
+                    }
+                    .bulk-apply-btn {
+                        width: 100%;
+                        padding: 12px;
+                        background: #0052cc;
+                        color: white;
+                        border: none;
+                        border-radius: 12px;
+                        font-weight: 700;
+                        font-size: 0.9rem;
+                        cursor: pointer;
+                        box-shadow: 0 4px 12px rgba(0, 82, 204, 0.3);
+                        transition: all 0.2s;
+                    }
+                    .bulk-apply-btn:disabled { background: #dfe1e6; color: #a5adba; cursor: not-allowed; box-shadow: none; }
+                    .bulk-apply-btn:not(:disabled):hover { background: #0065ff; transform: translateY(-2px); }
+
+                    .typing-indicator { text-align: center; color: #6b778c; font-style: italic; margin-top: 10px; font-weight: 500; font-size: 0.8rem; }
                 `}</style>
 
-                {/* Left Panel: User Data */}
+                {/* Left Panel: User Data (E-Wallet Style) */}
                 <div className="glass-panel user-data-section">
-                    <div className="user-avatar-large">JD</div>
-                    <h3 style={{ textAlign: 'center', marginBottom: '30px', fontWeight: '800', color: '#172b4d', fontSize: '1.5rem' }}>Mijn Profiel</h3>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
+                        <h3 style={{ margin: 0, fontWeight: '800', color: '#172b4d', fontSize: '1.2rem' }}>Mijn ID Wallet</h3>
+                        <div style={{ fontSize: '1.5rem' }}>💼</div>
+                    </div>
 
                     {userData ? (
-                        <div className="animate-fadeIn">
-                            <div className="data-section-title">Persoonlijk</div>
-                            <div className="data-card">
-                                <div className="data-label">Naam</div>
-                                <div className="data-value">{userData.personal.name}</div>
-                            </div>
-                            <div className="data-card">
-                                <div className="data-label">BSN</div>
-                                <div className="data-value">{userData.personal.bsn}</div>
-                            </div>
-                            <div className="data-card">
-                                <div className="data-label">Adres</div>
-                                <div className="data-value">{userData.personal.address}</div>
+                        <div className="animate-fadeIn wallet-container">
+                            <style>{`
+                                .wallet-container { display: flex; flex-direction: column; gap: 12px; }
+                                .wallet-card {
+                                    background: linear-gradient(135deg, #ffffff 0%, #f4f5f7 100%);
+                                    border-radius: 12px;
+                                    padding: 12px;
+                                    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+                                    border: 1px solid rgba(255,255,255,0.8);
+                                    position: relative;
+                                    overflow: hidden;
+                                    transition: transform 0.2s;
+                                }
+                                .wallet-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
+                                .wallet-card::before {
+                                    content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
+                                    background: #0052cc;
+                                }
+                                .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+                                .card-title { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; color: #42526e; letter-spacing: 0.5px; }
+                                .verified-badge { 
+                                    display: flex; align-items: center; gap: 4px; 
+                                    font-size: 0.55rem; color: #006644; background: #e3fcef; 
+                                    padding: 2px 6px; border-radius: 8px; font-weight: 700;
+                                }
+                                .card-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
+                                .card-label { font-size: 0.6rem; color: #6b778c; }
+                                .card-value { font-size: 0.75rem; font-weight: 600; color: #172b4d; text-align: right; }
+                                .issuer-tag { font-size: 0.55rem; color: #97a0af; margin-top: 6px; text-align: right; font-style: italic; }
+                            `}</style>
+
+                            {/* Personal Identity Card */}
+                            <div className="wallet-card">
+                                <div className="card-header">
+                                    <span className="card-title">Persoonsgegevens</span>
+                                    <span className="verified-badge">✓ BRP</span>
+                                </div>
+                                <div className="card-row">
+                                    <span className="card-label">Naam</span>
+                                    <span className="card-value">{userData.personal.name}</span>
+                                </div>
+                                <div className="card-row">
+                                    <span className="card-label">BSN</span>
+                                    <span className="card-value">{userData.personal.bsn}</span>
+                                </div>
+                                <div className="card-row">
+                                    <span className="card-label">Geboren</span>
+                                    <span className="card-value">{userData.personal.dob}</span>
+                                </div>
+                                <div className="issuer-tag">Bron: Basisregistratie Personen</div>
                             </div>
 
-                            <div className="data-section-title">Gezin & Relatie</div>
-                            <div className="data-card">
-                                <div className="data-label">Burgerlijke Staat</div>
-                                <div className="data-value">{userData.status.civil}</div>
-                            </div>
-                            <div className="data-card">
-                                <div className="data-label">Kinderen</div>
-                                <div className="data-value">{userData.status.children.join(', ')}</div>
-                            </div>
-
-                            <div className="data-section-title">Werk & Inkomen</div>
-                            <div className="data-card">
-                                <div className="data-label">Werkgever</div>
-                                <div className="data-value">{userData.work.employer}</div>
-                            </div>
-                            <div className="data-card">
-                                <div className="data-label">Inkomen (Bruto/mnd)</div>
-                                <div className="data-value">{userData.work.income}</div>
-                            </div>
-                            <div className="data-card">
-                                <div className="data-label">Arbeidsverleden</div>
-                                <div className="data-value">{userData.work.history}</div>
+                            {/* Work & Income Card */}
+                            <div className="wallet-card" style={{ borderLeftColor: '#0052cc' }}>
+                                <style>{`.wallet-card:nth-child(2)::before { background: #FF9800; }`}</style>
+                                <div className="card-header">
+                                    <span className="card-title">Werk & Inkomen</span>
+                                    <span className="verified-badge" style={{ color: '#B76E00', background: '#FFFAE6' }}>✓ UWV</span>
+                                </div>
+                                <div className="card-row">
+                                    <span className="card-label">Werkgever</span>
+                                    <span className="card-value">{userData.work.employer}</span>
+                                </div>
+                                <div className="card-row">
+                                    <span className="card-label">Inkomen</span>
+                                    <span className="card-value">{userData.work.income}</span>
+                                </div>
+                                <div className="card-row">
+                                    <span className="card-label">Contract</span>
+                                    <span className="card-value">{userData.work.contract}</span>
+                                </div>
+                                <div className="issuer-tag">Bron: Polisadministratie</div>
                             </div>
 
-                            <div className="data-section-title">Vermogen & Schulden</div>
-                            <div className="data-card">
-                                <div className="data-label">Woning</div>
-                                <div className="data-value">{userData.assets.housing}</div>
-                            </div>
-                            <div className="data-card">
-                                <div className="data-label">Spaargeld</div>
-                                <div className="data-value">{userData.assets.savings}</div>
-                            </div>
-                            <div className="data-card">
-                                <div className="data-label">Schulden</div>
-                                <div className="data-value" style={{ color: '#de350b' }}>{userData.assets.debt}</div>
+                            {/* Assets Card */}
+                            <div className="wallet-card">
+                                <style>{`.wallet-card:nth-child(3)::before { background: #00B8D9; }`}</style>
+                                <div className="card-header">
+                                    <span className="card-title">Vermogen</span>
+                                    <span className="verified-badge" style={{ color: '#0052CC', background: '#E6FCFF' }}>✓ Belastingdienst</span>
+                                </div>
+                                <div className="card-row">
+                                    <span className="card-label">Woning</span>
+                                    <span className="card-value">{userData.assets.housing}</span>
+                                </div>
+                                <div className="card-row">
+                                    <span className="card-label">Spaargeld</span>
+                                    <span className="card-value">{userData.assets.savings}</span>
+                                </div>
+                                <div className="issuer-tag">Bron: VIA 2024</div>
                             </div>
                         </div>
                     ) : (
                         <div style={{ textAlign: 'center', color: '#6b778c', marginTop: '60px' }}>
                             <div style={{ fontSize: '2.5rem', marginBottom: '16px', animation: 'spin 1s linear infinite' }}>↻</div>
-                            <div>Gegevens ophalen...</div>
+                            <div>Wallet laden...</div>
                         </div>
                     )}
                 </div>
@@ -648,35 +723,66 @@ const GovernmentIntake = () => {
 
                 {/* Right Panel: Rights */}
                 <div className="glass-panel rights-section">
-                    <h2 style={{ fontSize: '1.5rem', fontWeight: '800', color: '#172b4d', marginBottom: '24px', paddingLeft: '8px' }}>Rechten & Plichten</h2>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                        <h2 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#172b4d', margin: 0 }}>Rechten & Plichten</h2>
+                        {regulations.length > 0 && (
+                            <div style={{ fontSize: '0.75rem', color: '#6b778c', fontWeight: '600' }}>
+                                {regulations.filter(r => selectedIds.includes(r.id)).length} geselecteerd
+                            </div>
+                        )}
+                    </div>
 
                     {regulations.length === 0 ? (
                         <div style={{ textAlign: 'center', color: '#6b778c', marginTop: '60px', padding: '0 20px' }}>
-                            <div style={{ fontSize: '3rem', marginBottom: '20px', opacity: 0.3 }}>⚖️</div>
-                            <p style={{ lineHeight: '1.6' }}>Nog geen impact berekend.<br />Beschrijf uw situatie in de chat om te beginnen.</p>
+                            <div style={{ fontSize: '2.5rem', marginBottom: '16px', opacity: 0.3 }}>⚖️</div>
+                            <p style={{ lineHeight: '1.5', fontSize: '0.85rem' }}>Nog geen impact berekend.<br />Beschrijf uw situatie in de chat.</p>
                         </div>
                     ) : (
-                        regulations.map(reg => (
-                            <div key={reg.id} className="regulation-card animate-fadeIn">
-                                <div className="reg-header">
-                                    <div>
-                                        <div className="reg-title">{reg.title}</div>
-                                        <div className="reg-org">{reg.org}</div>
+                        <div style={{ paddingBottom: '60px' }}>
+                            {regulations.map(reg => (
+                                <div
+                                    key={reg.id}
+                                    className={`regulation-card ${selectedIds.includes(reg.id) ? 'selected' : ''}`}
+                                    onClick={() => toggleSelection(reg.id)}
+                                >
+                                    <div className="checkbox-wrapper">
+                                        <div className={`custom-checkbox ${selectedIds.includes(reg.id) ? 'checked' : ''}`}>
+                                            {selectedIds.includes(reg.id) && '✓'}
+                                        </div>
                                     </div>
-                                    <div className="reg-icon">{reg.icon}</div>
+                                    <div style={{ flex: 1 }}>
+                                        <div className="reg-header">
+                                            <div>
+                                                <div className="reg-title">{reg.title}</div>
+                                                <div className="reg-org">{reg.org}</div>
+                                            </div>
+                                            <div className="reg-icon">{reg.icon}</div>
+                                        </div>
+                                        <div className="reg-amount">{reg.amount}</div>
+                                        <div className="reg-freq">{reg.frequency}</div>
+                                        <p className="reg-desc">{reg.description}</p>
+
+                                        {reg.obligations && (
+                                            <div style={{ marginTop: '8px', padding: '8px', background: '#fff0b3', borderRadius: '6px', fontSize: '0.7rem' }}>
+                                                <strong>⚠️ Verplichtingen:</strong>
+                                                <ul style={{ margin: '4px 0 0 0', paddingLeft: '16px' }}>
+                                                    {reg.obligations.map((obl, i) => <li key={i}>{obl}</li>)}
+                                                </ul>
+                                            </div>
+                                        )}
+                                    </div>
                                 </div>
-                                <div className="reg-amount">{reg.amount}</div>
-                                <div className="reg-freq">{reg.frequency}</div>
-                                <p className="reg-desc">{reg.description}</p>
-                                {reg.status === 'ready' ? (
-                                    <button className="apply-btn" onClick={() => handleApply(reg)}>
-                                        Start Aanvraag
-                                    </button>
-                                ) : (
-                                    <div className="status-badge">✓ In Behandeling</div>
-                                )}
-                            </div>
-                        ))
+                            ))}
+                        </div>
+                    )}
+
+                    {/* Bulk Action Bar */}
+                    {regulations.length > 0 && (
+                        <div className="bulk-action-bar">
+                            <button className="bulk-apply-btn" onClick={handleBulkApply} disabled={selectedIds.length === 0}>
+                                {selectedIds.length === 0 ? 'Selecteer regelingen' : `Start ${selectedIds.length} Aanvragen`}
+                            </button>
+                        </div>
                     )}
                 </div>
             </div>
