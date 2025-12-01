@@ -99,7 +99,7 @@ export const AgencyAgents = {
             const rights = [];
             const lowerStory = story.toLowerCase();
 
-            if (lowerStory.includes('geld op') || lowerStory.includes('geen inkomen') || lowerStory.includes('rekeningen') || lowerStory.includes('schuld')) {
+            if (lowerStory.includes('geld op') || lowerStory.includes('geen inkomen') || lowerStory.includes('rekeningen') || lowerStory.includes('schuld') || lowerStory.includes('inkomen gedaald') || lowerStory.includes('minder verdienen')) {
                 rights.push({
                     id: 'bijstand',
                     title: 'Participatiewet (Bijstand)',
@@ -119,13 +119,25 @@ export const AgencyAgents = {
                     status: 'ready',
                     confidence: 0.88
                 });
+
+                if (lowerStory.includes('inkomen gedaald')) {
+                    rights.push({
+                        id: 'inkomens_toeslag',
+                        title: 'Individuele Inkomenstoeslag',
+                        description: 'Bent u langere tijd (3 jaar of langer) op een laag inkomen aangewezen? Dan heeft u mogelijk recht op deze jaarlijkse toeslag.',
+                        amount: 'ca. €450,00',
+                        frequency: 'per jaar',
+                        status: 'analyzing',
+                        confidence: 0.60
+                    });
+                }
             }
 
-            if (lowerStory.includes('schuld') || lowerStory.includes('deurwaarder') || lowerStory.includes('achterstand')) {
+            if (lowerStory.includes('schuld') || lowerStory.includes('deurwaarder') || lowerStory.includes('achterstand') || lowerStory.includes('inkomen gedaald')) {
                 rights.push({
                     id: 'schuldhulp',
                     title: 'Schuldhulpverlening',
-                    description: 'De gemeente kan helpen bij problematische schulden via een minnelijk traject of saneringskrediet. Het doel is een schuldenvrije toekomst binnen 18 maanden.',
+                    description: 'De gemeente kan helpen bij problematische schulden of dreigende schulden door inkomensdaling via een minnelijk traject of saneringskrediet.',
                     amount: 'Hulpverlening',
                     frequency: 'traject',
                     status: 'ready',

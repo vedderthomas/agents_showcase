@@ -489,8 +489,16 @@ const GovernmentIntake = () => {
                     /* Right Panel: Rights */
                     .rights-section {
                         width: 400px;
-                        padding: 20px;
+                        padding: 0;
+                        overflow: hidden;
+                        display: flex;
+                        flex-direction: column;
+                    }
+                    
+                    .rights-scroll-area {
+                        flex: 1;
                         overflow-y: auto;
+                        padding: 20px;
                     }
 
                     .regulation-card { 
@@ -534,12 +542,12 @@ const GovernmentIntake = () => {
                     .reg-desc { font-size: 0.75rem; color: #42526e; line-height: 1.4; margin-bottom: 0; }
                     
                     .bulk-action-bar {
-                        position: absolute; bottom: 0; left: 0; right: 0;
                         padding: 16px;
-                        background: rgba(255,255,255,0.9);
-                        backdrop-filter: blur(8px);
+                        background: white;
                         border-top: 1px solid rgba(0,0,0,0.05);
                         display: flex; justify-content: center;
+                        z-index: 10;
+                        box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
                     }
                     .bulk-apply-btn {
                         width: 100%;
@@ -723,58 +731,60 @@ const GovernmentIntake = () => {
 
                 {/* Right Panel: Rights */}
                 <div className="glass-panel rights-section">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                        <h2 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#172b4d', margin: 0 }}>Rechten & Plichten</h2>
-                        {regulations.length > 0 && (
-                            <div style={{ fontSize: '0.75rem', color: '#6b778c', fontWeight: '600' }}>
-                                {regulations.filter(r => selectedIds.includes(r.id)).length} geselecteerd
+                    <div className="rights-scroll-area">
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                            <h2 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#172b4d', margin: 0 }}>Rechten & Plichten</h2>
+                            {regulations.length > 0 && (
+                                <div style={{ fontSize: '0.75rem', color: '#6b778c', fontWeight: '600' }}>
+                                    {regulations.filter(r => selectedIds.includes(r.id)).length} geselecteerd
+                                </div>
+                            )}
+                        </div>
+
+                        {regulations.length === 0 ? (
+                            <div style={{ textAlign: 'center', color: '#6b778c', marginTop: '60px', padding: '0 20px' }}>
+                                <div style={{ fontSize: '2.5rem', marginBottom: '16px', opacity: 0.3 }}>⚖️</div>
+                                <p style={{ lineHeight: '1.5', fontSize: '0.85rem' }}>Nog geen impact berekend.<br />Beschrijf uw situatie in de chat.</p>
+                            </div>
+                        ) : (
+                            <div style={{ paddingBottom: '20px' }}>
+                                {regulations.map(reg => (
+                                    <div
+                                        key={reg.id}
+                                        className={`regulation-card ${selectedIds.includes(reg.id) ? 'selected' : ''}`}
+                                        onClick={() => toggleSelection(reg.id)}
+                                    >
+                                        <div className="checkbox-wrapper">
+                                            <div className={`custom-checkbox ${selectedIds.includes(reg.id) ? 'checked' : ''}`}>
+                                                {selectedIds.includes(reg.id) && '✓'}
+                                            </div>
+                                        </div>
+                                        <div style={{ flex: 1 }}>
+                                            <div className="reg-header">
+                                                <div>
+                                                    <div className="reg-title">{reg.title}</div>
+                                                    <div className="reg-org">{reg.org}</div>
+                                                </div>
+                                                <div className="reg-icon">{reg.icon}</div>
+                                            </div>
+                                            <div className="reg-amount">{reg.amount}</div>
+                                            <div className="reg-freq">{reg.frequency}</div>
+                                            <p className="reg-desc">{reg.description}</p>
+
+                                            {reg.obligations && (
+                                                <div style={{ marginTop: '8px', padding: '8px', background: '#fff0b3', borderRadius: '6px', fontSize: '0.7rem' }}>
+                                                    <strong>⚠️ Verplichtingen:</strong>
+                                                    <ul style={{ margin: '4px 0 0 0', paddingLeft: '16px' }}>
+                                                        {reg.obligations.map((obl, i) => <li key={i}>{obl}</li>)}
+                                                    </ul>
+                                                </div>
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
                             </div>
                         )}
                     </div>
-
-                    {regulations.length === 0 ? (
-                        <div style={{ textAlign: 'center', color: '#6b778c', marginTop: '60px', padding: '0 20px' }}>
-                            <div style={{ fontSize: '2.5rem', marginBottom: '16px', opacity: 0.3 }}>⚖️</div>
-                            <p style={{ lineHeight: '1.5', fontSize: '0.85rem' }}>Nog geen impact berekend.<br />Beschrijf uw situatie in de chat.</p>
-                        </div>
-                    ) : (
-                        <div style={{ paddingBottom: '60px' }}>
-                            {regulations.map(reg => (
-                                <div
-                                    key={reg.id}
-                                    className={`regulation-card ${selectedIds.includes(reg.id) ? 'selected' : ''}`}
-                                    onClick={() => toggleSelection(reg.id)}
-                                >
-                                    <div className="checkbox-wrapper">
-                                        <div className={`custom-checkbox ${selectedIds.includes(reg.id) ? 'checked' : ''}`}>
-                                            {selectedIds.includes(reg.id) && '✓'}
-                                        </div>
-                                    </div>
-                                    <div style={{ flex: 1 }}>
-                                        <div className="reg-header">
-                                            <div>
-                                                <div className="reg-title">{reg.title}</div>
-                                                <div className="reg-org">{reg.org}</div>
-                                            </div>
-                                            <div className="reg-icon">{reg.icon}</div>
-                                        </div>
-                                        <div className="reg-amount">{reg.amount}</div>
-                                        <div className="reg-freq">{reg.frequency}</div>
-                                        <p className="reg-desc">{reg.description}</p>
-
-                                        {reg.obligations && (
-                                            <div style={{ marginTop: '8px', padding: '8px', background: '#fff0b3', borderRadius: '6px', fontSize: '0.7rem' }}>
-                                                <strong>⚠️ Verplichtingen:</strong>
-                                                <ul style={{ margin: '4px 0 0 0', paddingLeft: '16px' }}>
-                                                    {reg.obligations.map((obl, i) => <li key={i}>{obl}</li>)}
-                                                </ul>
-                                            </div>
-                                        )}
-                                    </div>
-                                </div>
-                            ))}
-                        </div>
-                    )}
 
                     {/* Bulk Action Bar */}
                     {regulations.length > 0 && (
