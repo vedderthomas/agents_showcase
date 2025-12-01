@@ -11,8 +11,8 @@ const Header = () => {
       <div className="user-profile">
         <div className="avatar">TV</div>
         <div className="user-info">
-          <span className="name">T. Vedder</span>
-          <span className="role">Senior Behandelaar</span>
+          <span className="name">Thomas Vedder</span>
+          <span className="role">UWV Adviseur</span>
         </div>
       </div>
       <style>{`

@@ -4,8 +4,11 @@ import { DossierPanel, SynthesisPanel, ActionPanel } from './AgentPanels';
 import RegelRechtView from './RegelRechtView';
 import { useSimulation } from '../hooks/useSimulation';
 import { mockCases } from '../data/mockCases';
+import Header from './Header';
+import ProcessComparison from './ProcessComparison';
 
 const Dashboard = () => {
+    // ... existing state ...
     const [activeCaseId, setActiveCaseId] = useState(mockCases[0]?.id);
     const [activeTab, setActiveTab] = useState('orchestrator');
 
@@ -49,6 +52,9 @@ const Dashboard = () => {
             </div>
 
             <div className="main-content">
+                <div className="dashboard-header-wrapper">
+                    <Header />
+                </div>
                 <div className="toolbar">
                     <div className="toolbar-left">
                         <h1>{activeCase ? `${activeCase.type} - ${activeCase.applicantName}` : 'Selecteer een dossier'}</h1>
@@ -76,6 +82,12 @@ const Dashboard = () => {
                                         onClick={() => setActiveTab('orchestrator')}
                                     >
                                         🤖 Orchestrator View
+                                    </button>
+                                    <button
+                                        className={`nav-tab ${activeTab === 'comparison' ? 'active' : ''}`}
+                                        onClick={() => setActiveTab('comparison')}
+                                    >
+                                        ⚡ Process Comparison
                                     </button>
                                 </div>
 
@@ -109,6 +121,10 @@ const Dashboard = () => {
                                                 />
                                             </div>
                                         </div>
+                                    )}
+
+                                    {activeTab === 'comparison' && (
+                                        <ProcessComparison activeCase={activeCase} />
                                     )}
                                 </div>
                             </>
@@ -223,14 +239,20 @@ const Dashboard = () => {
 
                 /* Main Content */
                 .main-content {
-                    padding: 32px;
+                    padding: 0; /* Remove padding as Header is now full width */
                     overflow-y: auto; /* Scroll the whole page */
                     display: flex;
                     flex-direction: column;
                     height: 100vh; /* Full viewport height */
                 }
+
+                .dashboard-header-wrapper .header {
+                    margin-left: 0 !important; /* Override default header margin */
+                    padding: 0 32px;
+                }
                 
                 .toolbar {
+                    padding: 32px 32px 0 32px; /* Add padding back to toolbar */
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
@@ -302,6 +324,7 @@ const Dashboard = () => {
                     flex: 1;
                     display: flex;
                     flex-direction: column;
+                    padding: 0 32px 32px 32px; /* Add padding here */
                 }
 
                 .glass-panel {
