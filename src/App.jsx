@@ -29,7 +29,7 @@ function App() {
       {prototypeMode === 'uwv' ? (
         <MainContent />
       ) : (
-        <GovernmentIntake />
+        <GovernmentIntake onSwitchToDashboard={() => setPrototypeMode('uwv')} />
       )}
 
       <button

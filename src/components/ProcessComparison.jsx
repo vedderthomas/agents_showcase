@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import '../styles/ModernTheme.css';
 
 const ProcessComparison = ({ activeCase }) => {
     const [activeStep, setActiveStep] = useState(0);
@@ -16,88 +15,83 @@ const ProcessComparison = ({ activeCase }) => {
             case 'WIA Beoordeling':
                 return {
                     human: [
-                        { title: 'Dossier Vorming', duration: '2 weken', desc: 'Verzamelen medische stukken en rapporten.' },
-                        { title: 'Medische Beoordeling', duration: '6 weken', desc: 'Verzekeringsarts beoordeelt belastbaarheid.' },
-                        { title: 'Arbeidsdeskundige', duration: '4 weken', desc: 'Onderzoek naar verdiencapaciteit.' },
-                        { title: 'Besluitvorming', duration: '2 weken', desc: 'Opstellen en controleren beschikking.' },
-                        { title: 'Verzending', duration: '2 dagen', desc: 'Postverwerking en verzending.' }
+                        { title: 'Postkamer & Scanning', duration: '2 dagen', desc: 'Fysieke post openen, scannen en indexeren.' },
+                        { title: 'Toewijzing Behandelaar', duration: '1 week', desc: 'Wachten op beschikbaarheid in werkvoorraad.' },
+                        { title: 'Dossier Analyse (Handmatig)', duration: '2 weken', desc: 'Lezen van PDF\'s en medische stukken.' },
+                        { title: 'Medische Beoordeling', duration: '6 weken', desc: 'Fysiek spreekuur en rapportage arts.' },
+                        { title: 'Arbeidsdeskundig Onderzoek', duration: '4 weken', desc: 'Fysiek gesprek en CBBS raadpleging.' },
+                        { title: 'Besluit Opstellen', duration: '1 week', desc: 'Handmatig invullen Word-sjablonen.' },
+                        { title: 'Vier-ogen Principe', duration: '3 dagen', desc: 'Collegiale toetsing en correcties.' },
+                        { title: 'Printen & Verzenden', duration: '2 dagen', desc: 'Postverwerking en verzending.' }
                     ],
                     agent: [
-                        { title: 'Dossier Analyse', duration: 'Instant', desc: 'AI analyseert alle documenten direct.' },
-                        { title: 'Medische Check', duration: '500ms', desc: 'Vergelijking met FML standaarden.' },
-                        { title: 'Arbeidsmatch', duration: '300ms', desc: 'Automatische matching met CBBS.' },
-                        { title: 'Besluit Genereren', duration: '100ms', desc: 'Conceptbesluit direct gereed.' },
-                        { title: 'Digitaal Verzenden', duration: 'Instant', desc: 'Beschikking in MijnUWV.' }
+                        { title: 'Inkomend Signaal (API)', duration: '10ms', desc: 'Directe trigger via beveiligde gateway.' },
+                        { title: 'OCR & NLP Parsing', duration: '200ms', desc: 'Tekstherkenning en entiteit-extractie.' },
+                        { title: 'RPA Data Retrieval', duration: '400ms', desc: 'Ophalen Suwinet, BRP en Polis gegevens.' },
+                        { title: 'Semantic Analysis', duration: '150ms', desc: 'Contextuele analyse van medische tekst.' },
+                        { title: 'Rule Engine Validation', duration: '50ms', desc: 'Toetsing aan WIA wet- en regelgeving.' },
+                        { title: 'Anomaly Detection', duration: '100ms', desc: 'AI-check op inconsistenties/fraude.' },
+                        { title: 'Decision Logic', duration: '50ms', desc: 'Genereren besluit op basis van feiten.' },
+                        { title: 'Digital Notification', duration: '20ms', desc: 'Push naar MijnUWV en Berichtenbox.' }
                     ],
                     humanTime: '~14 Weken',
-                    agentTime: '< 1 Seconde'
+                    agentTime: '0.98 Seconden'
                 };
             case 'Bezwaar WW':
                 return {
                     human: [
-                        { title: 'Ontvangst & Scan', duration: '1 week', desc: 'Postkamer verwerkt bezwaarschrift.' },
-                        { title: 'Juridische Intake', duration: '2 weken', desc: 'Jurist beoordeelt ontvankelijkheid.' },
-                        { title: 'Hoorzitting', duration: '4 weken', desc: 'Inplannen en houden van hoorzitting.' },
-                        { title: 'Heroverweging', duration: '3 weken', desc: 'Nieuw besluit formuleren.' },
-                        { title: 'Verzending', duration: '2 dagen', desc: 'Beslissing op bezwaar versturen.' }
+                        { title: 'Postkamer Ontvangst', duration: '3 dagen', desc: 'Registratie en scanning bezwaarschrift.' },
+                        { title: 'Juridische Intake', duration: '2 weken', desc: 'Beoordeling ontvankelijkheid door jurist.' },
+                        { title: 'Dossier Opvragen', duration: '1 week', desc: 'Interne aanvraag brondocumenten.' },
+                        { title: 'Hoorzitting Plannen', duration: '2 weken', desc: 'Agenda coördinatie met burger.' },
+                        { title: 'Hoorzitting Houden', duration: '1 uur', desc: 'Fysieke of telefonische zitting.' },
+                        { title: 'Heroverweging', duration: '3 weken', desc: 'Juridische analyse en besluitvorming.' },
+                        { title: 'Besluit Schrijven', duration: '1 week', desc: 'Opstellen juridisch correcte brief.' },
+                        { title: 'Verzending', duration: '2 dagen', desc: 'Aangetekende verzending.' }
                     ],
                     agent: [
-                        { title: 'Digitale Intake', duration: 'Instant', desc: 'Directe analyse bezwaargronden.' },
-                        { title: 'Juridische Check', duration: '400ms', desc: 'Validatie aan wet- en regelgeving.' },
-                        { title: 'Sentiment Analyse', duration: '100ms', desc: 'Bepalen urgentie en toonzetting.' },
-                        { title: 'Concept Besluit', duration: '200ms', desc: 'Voorstel voor afhandeling.' },
-                        { title: 'Notificatie', duration: 'Instant', desc: 'Bericht aan behandelaar.' }
+                        { title: 'Digitale Intake', duration: '50ms', desc: 'Directe analyse bezwaargronden.' },
+                        { title: 'Legal Knowledge Graph', duration: '300ms', desc: 'Mapping op relevante jurisprudentie.' },
+                        { title: 'Sentiment Analyse', duration: '100ms', desc: 'Urgentie en emotie detectie.' },
+                        { title: 'Fact Verification', duration: '200ms', desc: 'Kruischeck met systeemgegevens.' },
+                        { title: 'Prediction Model', duration: '150ms', desc: 'Voorspelling kans van slagen.' },
+                        { title: 'Concept Generatie', duration: '200ms', desc: 'LLM genereert conceptbesluit.' },
+                        { title: 'Human-in-the-Loop', duration: 'Var', desc: 'Signaal naar jurist voor review.' },
+                        { title: 'Instant Feedback', duration: '50ms', desc: 'Statusupdate in portaal.' }
                     ],
                     humanTime: '~10 Weken',
-                    agentTime: '< 1 Seconde'
+                    agentTime: '1.2 Seconden'
                 };
-            case 'Wazo Aanvraag':
-            case 'WAZO Verlof': // Handle both potential names
+            default: // WW Aanvraag
                 return {
                     human: [
-                        { title: 'Aanvraag Voorbereiden', duration: '2 dagen', desc: 'Werknemer verzamelt zwangerschapsverklaring.' },
-                        { title: 'Inloggen Portaal', duration: '15 min', desc: 'Werkgever logt in op UWV portaal.' },
-                        { title: 'Formulier Invullen', duration: '45 min', desc: 'Handmatige invoer gegevens.' },
-                        { title: 'UWV Controle', duration: '4 weken', desc: 'Handmatige controle door medewerker.' },
-                        { title: 'Besluit', duration: '2 dagen', desc: 'Brief per post.' }
+                        { title: 'Inschrijven Werkzoekende', duration: '1 uur', desc: 'Burger vult formulieren in op werk.nl.' },
+                        { title: 'Aanvraag Indienen', duration: '45 min', desc: 'Handmatige invoer 20+ schermen.' },
+                        { title: 'Gegevens Verificatie', duration: '2 weken', desc: 'Medewerker controleert arbeidsverleden.' },
+                        { title: 'Werkgevers Check', duration: '1 week', desc: 'Opvragen ontbrekende gegevens.' },
+                        { title: 'Berekening Dagloon', duration: '1 week', desc: 'Handmatige controle polisadministratie.' },
+                        { title: 'Besluitvorming', duration: '3 dagen', desc: 'Definitieve toekenning/afwijzing.' },
+                        { title: 'Betaalopdracht', duration: '1 dag', desc: 'Invoer in financieel systeem.' },
+                        { title: 'Brief Verzenden', duration: '2 dagen', desc: 'Printen en postbezorging.' }
                     ],
                     agent: [
-                        { title: 'Signaal Ontvangen', duration: 'Instant', desc: 'HR systeem stuurt signaal.' },
-                        { title: 'Data Ophalen', duration: '200ms', desc: 'Loongegevens uit polisadministratie.' },
-                        { title: 'Regels Checken', duration: '100ms', desc: 'Verificatie 24-weken grens.' },
-                        { title: 'Besluit Genereren', duration: '50ms', desc: 'Berekening dagloon en duur.' },
-                        { title: 'Verzenden', duration: 'Instant', desc: 'Besluit in portaal.' }
-                    ],
-                    humanTime: '~4 Weken',
-                    agentTime: '< 1 Seconde'
-                };
-            case 'WW Aanvraag':
-            default:
-                return {
-                    human: [
-                        { title: 'Inschrijven', duration: '1 uur', desc: 'Inschrijven als werkzoekende.' },
-                        { title: 'Aanvraag Invullen', duration: '2 uur', desc: 'Uitgebreid formulier invullen.' },
-                        { title: 'Gegevens Controle', duration: '4 weken', desc: 'Controle arbeidsverleden.' },
-                        { title: 'Besluitvorming', duration: '2 weken', desc: 'Berekening hoogte en duur.' },
-                        { title: 'Verzending', duration: '2 dagen', desc: 'Toekenningsbrief versturen.' }
-                    ],
-                    agent: [
-                        { title: 'Aanvraag Start', duration: 'Instant', desc: 'DigiD login.' },
-                        { title: 'Data Ophalen', duration: '300ms', desc: 'Suwinet gegevens ophalen.' },
-                        { title: 'Recht Check', duration: '200ms', desc: 'Wekeneis en jareneis controle.' },
-                        { title: 'Besluit Genereren', duration: '100ms', desc: 'Conceptbesluit klaar.' },
-                        { title: 'Verzenden', duration: 'Instant', desc: 'Beschikking in Berichtenbox.' }
+                        { title: 'DigiD Authenticatie', duration: '200ms', desc: 'Veilige identiteitsvaststelling.' },
+                        { title: 'Suwinet Data Fetch', duration: '300ms', desc: 'Real-time ophalen arbeidsverleden.' },
+                        { title: 'Eligibility Check', duration: '100ms', desc: 'Validatie wekeneis en jareneis.' },
+                        { title: 'Salary Calculation', duration: '50ms', desc: 'Algoritmische dagloonberekening.' },
+                        { title: 'Fraud Detection', duration: '100ms', desc: 'Patroonherkenning op onregelmatigheden.' },
+                        { title: 'Decision Engine', duration: '50ms', desc: 'Automatisch besluit genereren.' },
+                        { title: 'Payment Trigger', duration: '20ms', desc: 'API call naar betalingssysteem.' },
+                        { title: 'Digital Delivery', duration: '10ms', desc: 'Beschikking in Berichtenbox.' }
                     ],
                     humanTime: '~6 Weken',
-                    agentTime: '< 1 Seconde'
+                    agentTime: '0.83 Seconden'
                 };
         }
     };
 
     const currentCaseType = activeCase ? activeCase.type : 'WW Aanvraag';
     const steps = getSteps(currentCaseType);
-    const humanSteps = steps.human;
-    const agentSteps = steps.agent;
 
     const startComparison = () => {
         setIsAnimating(true);
@@ -106,269 +100,366 @@ const ProcessComparison = ({ activeCase }) => {
         // Simulate Human Timeline (Slow)
         let humanInterval = setInterval(() => {
             setActiveStep(prev => {
-                if (prev >= 4) {
+                if (prev >= 7) {
                     clearInterval(humanInterval);
                     setIsAnimating(false);
-                    return 5;
+                    return 8;
                 }
                 return prev + 1;
             });
-        }, 1500); // 1.5s per step for human
+        }, 1200); // 1.2s per step for human
     };
 
     return (
-        <div className="comparison-container animate-fade-in">
-            <div className="header-section">
-                <h2>Human vs Agent: {currentCaseType}</h2>
-                <p>Vergelijking van doorlooptijd en efficiëntie</p>
+        <div className="blueprint-container animate-fade-in">
+            {/* Grid Background */}
+            <div className="blueprint-grid"></div>
+
+            <div className="blueprint-header">
+                <div className="tech-badge">SYSTEM_COMPARISON_V2.4</div>
+                <h2>{currentCaseType.toUpperCase()} // WORKFLOW_ANALYSIS</h2>
+                <div className="header-stats">
+                    <div className="stat-box">
+                        <span className="label">LEGACY_PROCESS</span>
+                        <span className="value human">{steps.humanTime}</span>
+                    </div>
+                    <div className="stat-box">
+                        <span className="label">AI_AGENT_CORE</span>
+                        <span className="value agent">{steps.agentTime}</span>
+                    </div>
+                </div>
+
                 {!isAnimating && activeStep === 0 && (
-                    <button className="btn-start-comparison" onClick={startComparison}>
-                        ▶ Start Vergelijking
+                    <button className="btn-blueprint-start" onClick={startComparison}>
+                        [ INITIATE_SEQUENCE ]
                     </button>
                 )}
                 {!isAnimating && activeStep > 0 && (
-                    <button className="btn-reset-comparison" onClick={() => setActiveStep(0)}>
-                        ↺ Reset
+                    <button className="btn-blueprint-reset" onClick={() => setActiveStep(0)}>
+                        [ RESET_SYSTEM ]
                     </button>
                 )}
             </div>
 
-            <div className="comparison-grid">
+            <div className="blueprint-content">
                 {/* Human Column */}
-                <div className="process-column human">
-                    <div className="column-header">
-                        <div className="icon">👤</div>
-                        <h3>Huidig Proces</h3>
-                        <span className="total-time">Doorlooptijd: {steps.humanTime}</span>
+                <div className="blueprint-column human-col">
+                    <div className="col-header">
+                        <div className="icon-box">👤</div>
+                        <h3>HUMAN_WORKFLOW</h3>
+                        <div className="status-line"></div>
                     </div>
-                    <div className="timeline">
-                        {humanSteps.map((step, index) => (
-                            <div key={index} className={`timeline-item ${index < activeStep ? 'completed' : ''} ${index === activeStep && isAnimating ? 'active' : ''}`}>
-                                <div className="time-marker">
-                                    <div className="dot"></div>
-                                    <div className="line"></div>
-                                </div>
-                                <div className="content">
+                    <div className="step-list">
+                        {steps.human.map((step, index) => (
+                            <div key={index} className={`step-item ${index < activeStep ? 'completed' : ''} ${index === activeStep && isAnimating ? 'active' : ''}`}>
+                                <div className="step-index">{(index + 1).toString().padStart(2, '0')}</div>
+                                <div className="step-details">
                                     <h4>{step.title}</h4>
-                                    <span className="duration">⏱ {step.duration}</span>
-                                    <p>{step.desc}</p>
+                                    <span className="step-meta">{step.duration} // {step.desc}</span>
+                                </div>
+                                <div className="step-status">
+                                    {index < activeStep ? '[DONE]' : index === activeStep && isAnimating ? '[PROC]' : '[WAIT]'}
                                 </div>
                             </div>
                         ))}
                     </div>
                 </div>
 
-                {/* VS Divider */}
-                <div className="vs-divider">
-                    <span>VS</span>
+                {/* Center Tech Graphic */}
+                <div className="center-graphic">
+                    <div className="line-vertical"></div>
+                    <div className="vs-circle">VS</div>
+                    <div className="line-vertical"></div>
                 </div>
 
                 {/* Agent Column */}
-                <div className="process-column agent">
-                    <div className="column-header">
-                        <div className="icon">🤖</div>
-                        <h3>Agent Proces</h3>
-                        <span className="total-time">Doorlooptijd: {steps.agentTime}</span>
+                <div className="blueprint-column agent-col">
+                    <div className="col-header">
+                        <div className="icon-box">🤖</div>
+                        <h3>AI_AGENT_CORE</h3>
+                        <div className="status-line"></div>
                     </div>
-                    <div className="timeline">
-                        {agentSteps.map((step, index) => (
-                            <div key={index} className={`timeline-item ${isAnimating || activeStep > 0 ? 'completed' : ''}`}>
-                                <div className="time-marker">
-                                    <div className="dot"></div>
-                                    <div className="line"></div>
-                                </div>
-                                <div className="content">
+                    <div className="step-list">
+                        {steps.agent.map((step, index) => (
+                            <div key={index} className={`step-item ${isAnimating || activeStep > 0 ? 'completed' : ''}`}>
+                                <div className="step-index">{(index + 1).toString().padStart(2, '0')}</div>
+                                <div className="step-details">
                                     <h4>{step.title}</h4>
-                                    <span className="duration">⚡ {step.duration}</span>
-                                    <p>{step.desc}</p>
+                                    <span className="step-meta">{step.duration} // {step.desc}</span>
+                                </div>
+                                <div className="step-status">
+                                    {isAnimating || activeStep > 0 ? '[DONE]' : '[IDLE]'}
                                 </div>
                             </div>
                         ))}
                     </div>
+                    {/* Scanning Line Effect */}
+                    {(isAnimating || activeStep > 0) && <div className="scan-line"></div>}
                 </div>
             </div>
 
             <style>{`
-                .comparison-container {
+                @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap');
+
+                .blueprint-container {
+                    background-color: #0f172a; /* Dark Slate Blue */
+                    color: #94a3b8;
+                    font-family: 'JetBrains Mono', 'Courier New', monospace;
                     height: 100%;
                     display: flex;
                     flex-direction: column;
-                    gap: 24px;
-                }
-
-                .header-section {
-                    display: flex;
-                    flex-direction: column;
-                    align-items: center;
-                    text-align: center;
-                }
-
-                .btn-start-comparison {
-                    background: var(--primary-color);
-                    color: white;
-                    border: none;
-                    padding: 12px 32px;
-                    border-radius: 24px;
-                    font-size: 1.1rem;
-                    font-weight: 600;
-                    cursor: pointer;
-                    margin-top: 16px;
-                    box-shadow: var(--shadow-md);
-                    transition: transform 0.2s;
-                }
-
-                .btn-start-comparison:hover {
-                    transform: scale(1.05);
-                }
-
-                .btn-reset-comparison {
-                    background: white;
-                    border: 1px solid var(--border-color);
-                    padding: 8px 24px;
-                    border-radius: 24px;
-                    cursor: pointer;
-                    margin-top: 16px;
-                }
-
-                .comparison-grid {
-                    display: grid;
-                    grid-template-columns: 1fr auto 1fr;
-                    gap: 32px;
-                    flex: 1;
-                    overflow-y: auto;
-                    padding: 0 20px;
-                }
-
-                .process-column {
-                    background: white;
-                    border-radius: 20px;
-                    padding: 24px;
-                    box-shadow: var(--shadow-sm);
-                    border: 1px solid var(--border-color);
-                }
-
-                .process-column.human {
-                    border-top: 4px solid #6c757d;
-                }
-
-                .process-column.agent {
-                    border-top: 4px solid #00C853;
-                }
-
-                .column-header {
-                    text-align: center;
-                    margin-bottom: 32px;
-                    padding-bottom: 16px;
-                    border-bottom: 1px solid var(--border-color);
-                }
-
-                .column-header .icon {
-                    font-size: 3rem;
-                    margin-bottom: 8px;
-                }
-
-                .total-time {
-                    display: block;
-                    margin-top: 8px;
-                    font-weight: 700;
-                    color: var(--text-secondary);
-                    background: #f8f9fa;
-                    padding: 4px 12px;
-                    border-radius: 12px;
-                    width: fit-content;
-                    margin-left: auto;
-                    margin-right: auto;
-                }
-
-                .timeline {
-                    display: flex;
-                    flex-direction: column;
-                    gap: 0;
-                }
-
-                .timeline-item {
-                    display: flex;
-                    gap: 16px;
-                    padding-bottom: 24px;
                     position: relative;
-                    opacity: 0.4;
-                    transition: opacity 0.5s;
+                    overflow: hidden;
+                    border-radius: 16px;
+                    box-shadow: inset 0 0 40px rgba(0,0,0,0.5);
+                    border: 1px solid #1e293b;
                 }
 
-                .timeline-item.completed, .timeline-item.active {
-                    opacity: 1;
+                .blueprint-grid {
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 100%;
+                    background-image: 
+                        linear-gradient(rgba(30, 41, 59, 0.5) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(30, 41, 59, 0.5) 1px, transparent 1px);
+                    background-size: 20px 20px;
+                    pointer-events: none;
+                    z-index: 0;
                 }
 
-                .time-marker {
+                .blueprint-header {
+                    position: relative;
+                    z-index: 1;
+                    padding: 24px;
+                    text-align: center;
+                    border-bottom: 1px solid #1e293b;
+                    background: rgba(15, 23, 42, 0.9);
+                }
+
+                .tech-badge {
+                    display: inline-block;
+                    background: #1e293b;
+                    color: #38bdf8;
+                    padding: 4px 8px;
+                    font-size: 0.7rem;
+                    border-radius: 4px;
+                    margin-bottom: 8px;
+                    border: 1px solid #38bdf8;
+                }
+
+                .blueprint-header h2 {
+                    color: #f8fafc;
+                    font-size: 1.5rem;
+                    margin: 0 0 16px 0;
+                    letter-spacing: 1px;
+                    text-shadow: 0 0 10px rgba(56, 189, 248, 0.3);
+                }
+
+                .header-stats {
+                    display: flex;
+                    justify-content: center;
+                    gap: 32px;
+                    margin-bottom: 24px;
+                }
+
+                .stat-box {
                     display: flex;
                     flex-direction: column;
                     align-items: center;
-                    width: 24px;
+                    background: #1e293b;
+                    padding: 12px 24px;
+                    border-radius: 8px;
+                    border: 1px solid #334155;
                 }
 
-                .dot {
-                    width: 16px;
-                    height: 16px;
-                    border-radius: 50%;
-                    background: #e0e0e0;
-                    z-index: 2;
-                    transition: background 0.3s;
-                }
-
-                .completed .dot {
-                    background: #28a745;
-                }
-
-                .active .dot {
-                    background: var(--primary-color);
-                    box-shadow: 0 0 0 4px rgba(0, 119, 255, 0.2);
-                }
-
-                .line {
-                    flex: 1;
-                    width: 2px;
-                    background: #e0e0e0;
-                    margin-top: 4px;
-                    min-height: 40px;
-                }
-
-                .timeline-item:last-child .line {
-                    display: none;
-                }
-
-                .content h4 {
-                    margin: 0 0 4px 0;
-                    font-size: 1rem;
-                }
-
-                .duration {
-                    font-size: 0.8rem;
-                    font-weight: 600;
-                    color: var(--text-secondary);
-                    display: block;
+                .stat-box .label {
+                    font-size: 0.7rem;
+                    color: #64748b;
                     margin-bottom: 4px;
                 }
 
-                .content p {
-                    margin: 0;
-                    font-size: 0.9rem;
-                    color: var(--text-secondary);
-                    line-height: 1.4;
+                .stat-box .value {
+                    font-size: 1.2rem;
+                    font-weight: 700;
                 }
 
-                .vs-divider {
+                .stat-box .value.human { color: #f43f5e; }
+                .stat-box .value.agent { color: #22c55e; text-shadow: 0 0 10px rgba(34, 197, 94, 0.4); }
+
+                .btn-blueprint-start, .btn-blueprint-reset {
+                    background: transparent;
+                    border: 1px solid #38bdf8;
+                    color: #38bdf8;
+                    padding: 12px 32px;
+                    font-family: inherit;
+                    font-weight: 700;
+                    cursor: pointer;
+                    transition: all 0.2s;
+                    text-transform: uppercase;
+                    letter-spacing: 1px;
+                }
+
+                .btn-blueprint-start:hover {
+                    background: rgba(56, 189, 248, 0.1);
+                    box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+                }
+
+                .blueprint-content {
+                    position: relative;
+                    z-index: 1;
+                    flex: 1;
+                    display: grid;
+                    grid-template-columns: 1fr auto 1fr;
+                    padding: 24px;
+                    gap: 24px;
+                    overflow-y: auto;
+                }
+
+                .blueprint-column {
+                    background: rgba(30, 41, 59, 0.3);
+                    border: 1px solid #334155;
+                    border-radius: 8px;
+                    padding: 16px;
+                    position: relative;
+                }
+
+                .col-header {
                     display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    margin-bottom: 20px;
+                    padding-bottom: 12px;
+                    border-bottom: 1px solid #334155;
+                }
+
+                .icon-box {
+                    font-size: 1.5rem;
+                }
+
+                .col-header h3 {
+                    margin: 0;
+                    color: #e2e8f0;
+                    font-size: 1rem;
+                    font-weight: 700;
+                }
+
+                .step-list {
+                    display: flex;
+                    flex-direction: column;
+                    gap: 12px;
+                }
+
+                .step-item {
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 12px;
+                    padding: 12px;
+                    background: rgba(15, 23, 42, 0.5);
+                    border: 1px solid #334155;
+                    border-radius: 4px;
+                    opacity: 0.5;
+                    transition: all 0.3s;
+                }
+
+                .step-item.completed {
+                    opacity: 1;
+                    border-color: #475569;
+                    background: rgba(30, 41, 59, 0.8);
+                }
+
+                .step-item.active {
+                    opacity: 1;
+                    border-color: #38bdf8;
+                    background: rgba(56, 189, 248, 0.1);
+                    box-shadow: 0 0 10px rgba(56, 189, 248, 0.1);
+                }
+
+                .human-col .step-item.active {
+                    border-color: #f43f5e;
+                    background: rgba(244, 63, 94, 0.1);
+                    box-shadow: 0 0 10px rgba(244, 63, 94, 0.1);
+                }
+
+                .step-index {
+                    font-size: 0.8rem;
+                    color: #64748b;
+                    font-weight: 700;
+                    padding-top: 2px;
+                }
+
+                .step-details {
+                    flex: 1;
+                }
+
+                .step-details h4 {
+                    margin: 0 0 4px 0;
+                    font-size: 0.9rem;
+                    color: #e2e8f0;
+                }
+
+                .step-meta {
+                    font-size: 0.7rem;
+                    color: #94a3b8;
+                    display: block;
+                }
+
+                .step-status {
+                    font-size: 0.7rem;
+                    font-weight: 700;
+                    color: #64748b;
+                    padding-top: 2px;
+                }
+
+                .completed .step-status { color: #22c55e; }
+                .active .step-status { color: #38bdf8; }
+                .human-col .active .step-status { color: #f43f5e; }
+
+                .center-graphic {
+                    display: flex;
+                    flex-direction: column;
                     align-items: center;
                     justify-content: center;
                 }
 
-                .vs-divider span {
-                    background: #f0f2f5;
-                    padding: 12px;
+                .line-vertical {
+                    width: 1px;
+                    background: #334155;
+                    flex: 1;
+                }
+
+                .vs-circle {
+                    width: 40px;
+                    height: 40px;
                     border-radius: 50%;
-                    font-weight: 900;
-                    color: #999;
-                    font-size: 0.9rem;
+                    background: #0f172a;
+                    border: 1px solid #334155;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-weight: 700;
+                    color: #64748b;
+                    margin: 10px 0;
+                }
+
+                .scan-line {
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    width: 100%;
+                    height: 2px;
+                    background: #22c55e;
+                    box-shadow: 0 0 10px #22c55e;
+                    animation: scan 2s linear infinite;
+                    pointer-events: none;
+                }
+
+                @keyframes scan {
+                    0% { top: 0; opacity: 0; }
+                    10% { opacity: 1; }
+                    90% { opacity: 1; }
+                    100% { top: 100%; opacity: 0; }
                 }
             `}</style>
         </div>

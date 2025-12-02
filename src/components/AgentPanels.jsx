@@ -297,6 +297,21 @@ export const SynthesisPanel = ({ caseData, active }) => {
           <p>{caseData.summary || "Geen samenvatting beschikbaar."}</p>
         </div>
 
+        {/* New: Key Findings (Dynamic) */}
+        {caseData.keyFindings && (
+          <div className="findings-section">
+            <h4>🔍 Expert Bevindingen</h4>
+            <div className="findings-grid">
+              {Object.entries(caseData.keyFindings).map(([key, value]) => (
+                <div key={key} className="finding-card">
+                  <span className="finding-key">{key}</span>
+                  <span className="finding-val">{value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* New: Rights & Duties */}
         <div className="rights-section">
           <h4>⚖️ Rechten & Plichten</h4>
@@ -315,6 +330,34 @@ export const SynthesisPanel = ({ caseData, active }) => {
             )) || <li>Geen specifieke rechten/plichten geïdentificeerd.</li>}
           </ul>
         </div>
+
+        <style>{`
+          .findings-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+          }
+          .finding-card {
+            background: #f0f7ff;
+            padding: 8px;
+            border-radius: 6px;
+            border: 1px solid #d6e4ff;
+            display: flex;
+            flex-direction: column;
+          }
+          .finding-key {
+            font-size: 0.7rem;
+            color: #597ef7;
+            text-transform: uppercase;
+            font-weight: 600;
+          }
+          .finding-val {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #1d39c4;
+          }
+        `}</style>
 
         <div className="finding-item">
           <span className="finding-label">Rechtmatigheid:</span>
@@ -470,16 +513,15 @@ export const ActionPanel = ({ caseData, active, onApprove, status }) => {
               <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/UWV_logo.svg/2560px-UWV_logo.svg.png" alt="UWV Logo" style={{ height: '50px' }} />
             </div>
             <div className="letter-meta">
-              <p>Datum: 24 november 2024</p>
-              <p>Betreft: Uw aanvraag WW-uitkering</p>
+              <p>Datum: {new Date().toLocaleDateString('nl-NL', { year: 'numeric', month: 'long', day: 'numeric' })}</p>
+              <p><strong>Betreft: {caseData.letterContent?.subject || 'Uw dossier'}</strong></p>
             </div>
             <div className="letter-body">
-              <p>Geachte {caseData.recipient},</p>
-              <p>{caseData.message}</p>
-              <p>Wij verzoeken u vriendelijk om binnen 5 werkdagen te reageren via de Werkmap.</p>
-              <br />
-              <p>Met vriendelijke groet,</p>
-              <p><strong>UWV Afdeling WW</strong></p>
+              {caseData.letterContent?.body ? (
+                <div style={{ whiteSpace: 'pre-wrap' }}>{caseData.letterContent.body}</div>
+              ) : (
+                <p>Geen conceptbrief beschikbaar.</p>
+              )}
             </div>
           </div>
         </div>
@@ -557,6 +599,8 @@ export const ActionPanel = ({ caseData, active, onApprove, status }) => {
             box-shadow: 0 10px 25px rgba(0,0,0,0.2);
             position: relative;
             animation: slideUp 0.3s;
+            max-height: 90vh;
+            overflow-y: auto;
         }
 
         .close-btn {

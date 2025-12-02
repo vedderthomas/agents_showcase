@@ -1,802 +1,302 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { AgencyAgents } from './AgencyAgents';
 
-// --- Error Boundary ---
-class ErrorBoundary extends React.Component {
-    constructor(props) {
-        super(props);
-        this.state = { hasError: false };
-    }
-    static getDerivedStateFromError(error) { return { hasError: true }; }
-    componentDidCatch(error, errorInfo) { console.error("GovIntake Crash:", error, errorInfo); }
-    render() {
-        if (this.state.hasError) return <div style={{ padding: '20px', color: 'red' }}>⚠️ Er is een fout opgetreden. Ververs de pagina.</div>;
-        return this.props.children;
-    }
-}
+// --- Visualizer Components ---
+
+const AgentNode = ({ agent, status, logs }) => (
+    <div className={`agent-node ${status}`}>
+        <div className="agent-header">
+            <div className="agent-icon">{agent.name[0]}</div>
+            <div className="agent-meta">
+                <span className="agent-name">{agent.name}</span>
+                <span className="agent-role">{agent.role}</span>
+            </div>
+            <div className={`status-indicator ${status}`} />
+        </div>
+        <div className="agent-logs">
+            {logs.map((log, i) => (
+                <div key={i} className="log-line">
+                    <span className="log-time">{log.time}</span>
+                    <span className="log-text">{log.text}</span>
+                </div>
+            ))}
+            {status === 'active' && <div className="log-line typing">Thinking...</div>}
+        </div>
+    </div>
+);
 
 // --- Main Component ---
-const GovernmentIntake = () => {
-    // State
-    const [isLoggedIn, setIsLoggedIn] = useState(false);
-    const [loginStep, setLoginStep] = useState('start'); // start, scanning, success
+
+const GovernmentIntake = ({ onSwitchToDashboard }) => {
     const [messages, setMessages] = useState([]);
-    const [inputValue, setInputValue] = useState('');
-    const [regulations, setRegulations] = useState([]);
-    const [userData, setUserData] = useState(null);
-    const [isProcessing, setIsProcessing] = useState(false);
-    const messagesEndRef = useRef(null);
+    const [input, setInput] = useState('');
+    const [agentStates, setAgentStates] = useState({
+        orchestrator: { status: 'idle', logs: [] },
+        uwv: { status: 'idle', logs: [] },
+        belastingdienst: { status: 'idle', logs: [] },
+        gemeente: { status: 'idle', logs: [] },
+        svb: { status: 'idle', logs: [] }
+    });
+    const [results, setResults] = useState([]);
+    const [showEngine, setShowEngine] = useState(false);
+    const bottomRef = useRef(null);
 
-    // Auto-scroll
     useEffect(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-    }, [messages, isProcessing]);
+        bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    }, [messages]);
 
-    // --- 1. Initialization (Intelligent Data Fetch) - Triggered AFTER Login ---
-    useEffect(() => {
-        if (!isLoggedIn) return; // Only run after login
-
-        let mounted = true;
-
-        const runInit = async () => {
-            if (!mounted) return;
-            // Initial System Messages
-            setMessages([
-                { type: 'system', text: '🔒 Beveiligde verbinding maken met DigiD...' }
-            ]);
-            await new Promise(r => setTimeout(r, 800));
-
-            if (!mounted) return;
-            setMessages(prev => [...prev, { type: 'system', text: '📂 Gegevens ophalen uit Basisregistratie Personen (BRP)...' }]);
-            await new Promise(r => setTimeout(r, 800));
-
-            // Simulate Data Fetch
-            if (mounted) {
-                setUserData({
-                    personal: {
-                        name: 'J. de Vries',
-                        bsn: '1234.56.789',
-                        dob: '12-05-1989',
-                        nationality: 'Nederlandse',
-                        address: 'Kerkstraat 12, 1011 AA Amsterdam'
-                    },
-                    status: {
-                        civil: 'Gehuwd',
-                        partner: 'S. de Vries-Jansen',
-                        children: ['Emma (4)', 'Lucas (2)']
-                    },
-                    work: {
-                        employer: 'Tech Solutions BV',
-                        contract: 'Onbepaalde tijd',
-                        hours: '36 uur/week',
-                        income: '€ 2.850,00',
-                        history: '12 jaar arbeidsverleden'
-                    },
-                    assets: {
-                        housing: 'Koopwoning (WOZ € 350.000)',
-                        savings: '€ 12.450,00',
-                        vehicle: 'Personenauto (2018)',
-                        debt: 'Studielening (€ 8.500)'
-                    }
-                });
-                setMessages(prev => [...prev, { type: 'system', text: '✅ Persoonsgegevens geladen.' }]);
+    const addLog = (agentKey, text) => {
+        const time = new Date().toLocaleTimeString('nl-NL', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        setAgentStates(prev => ({
+            ...prev,
+            [agentKey]: {
+                ...prev[agentKey],
+                status: 'active',
+                logs: [...prev[agentKey].logs, { time, text }]
             }
-
-            await new Promise(r => setTimeout(r, 600));
-            if (!mounted) return;
-
-            setMessages(prev => [...prev, { type: 'system', text: '🔄 Koppelen met Belastingdienst & UWV voor inkomensgegevens...' }]);
-            await new Promise(r => setTimeout(r, 800));
-
-            if (mounted) {
-                setMessages(prev => [...prev, {
-                    type: 'ai',
-                    text: 'Goedemiddag. Ik ben uw persoonlijke overheidsassistent. Ik heb uw basisgegevens alvast opgehaald (zie links). Wat is de wijziging in uw situatie die u wilt doorgeven?'
-                }]);
-            }
-        };
-
-        runInit();
-
-        return () => { mounted = false; };
-    }, [isLoggedIn]); // Depend on isLoggedIn
-
-    // --- DigiD Login Handler ---
-    const handleDigiDLogin = () => {
-        setLoginStep('scanning');
-        setTimeout(() => {
-            setLoginStep('success');
-            setTimeout(() => {
-                setIsLoggedIn(true);
-            }, 800);
-        }, 1500);
+        }));
     };
 
-    // --- 2. Interaction Logic ---
-    const handleSendMessage = async (textOverride) => {
-        const text = textOverride || inputValue;
-        if (!text.trim() || isProcessing) return;
+    const setStatus = (agentKey, status) => {
+        setAgentStates(prev => ({
+            ...prev,
+            [agentKey]: { ...prev[agentKey], status }
+        }));
+    };
 
-        setInputValue('');
-        setIsProcessing(true);
+    const handleSend = async (textOverride) => {
+        const text = textOverride || input;
+        if (!text.trim()) return;
 
-        // 1. User Message
-        setMessages(prev => [...prev, { type: 'user', text: text }]);
+        setInput('');
+        setMessages(prev => [...prev, { type: 'user', text }]);
+        setResults([]); // Clear previous results
 
-        // 2. Analysis "Thinking"
-        await new Promise(r => setTimeout(r, 600));
-        setMessages(prev => [...prev, { type: 'system', text: '⚙️ Impactanalyse starten over alle domeinen...' }]);
+        // Reset all agent states to idle and clear logs for a new interaction
+        setAgentStates({
+            orchestrator: { status: 'idle', logs: [] },
+            uwv: { status: 'idle', logs: [] },
+            belastingdienst: { status: 'idle', logs: [] },
+            gemeente: { status: 'idle', logs: [] },
+            svb: { status: 'idle', logs: [] }
+        });
 
-        // 3. Check all agencies
+        // 1. Orchestrator Analysis
+        addLog('orchestrator', `Ontvangen bericht: "${text}"`);
+        setStatus('orchestrator', 'active');
+
+        await new Promise(r => setTimeout(r, 800));
+
+        const orchestration = await AgencyAgents.orchestrator.analyze(text);
+        orchestration.steps.forEach(step => addLog('orchestrator', step));
+
+        await new Promise(r => setTimeout(r, 500));
+        setStatus('orchestrator', 'success');
+
+        // 2. Trigger Sub-Agents
+        const activeAgents = orchestration.triggers;
+        const newResults = [];
+
+        const agentPromises = activeAgents.map(async (agentKey) => {
+            addLog(agentKey, "Geactiveerd door Orchestrator");
+            setStatus(agentKey, 'active');
+
+            await new Promise(r => setTimeout(r, 1000 + Math.random() * 1000)); // Random delay
+
+            addLog(agentKey, "Analyseren van wet- en regelgeving...");
+            const agentResults = await AgencyAgents[agentKey].analyze(text);
+
+            if (agentResults.length > 0) {
+                addLog(agentKey, `Gevonden: ${agentResults.length} regelingen`);
+                newResults.push(...agentResults.map(r => ({ ...r, source: AgencyAgents[agentKey].name, agentKey })));
+                setStatus(agentKey, 'success');
+            } else {
+                addLog(agentKey, "Geen relevante regelingen gevonden");
+                setStatus(agentKey, 'idle');
+            }
+        });
+
+        await Promise.all(agentPromises);
+
+        // 3. Present Results
+        if (newResults.length > 0) {
+            setResults(newResults);
+            setMessages(prev => [...prev, { type: 'ai', text: `Ik heb ${newResults.length} zaken voor u gevonden die relevant zijn.` }]);
+        } else {
+            setMessages(prev => [...prev, { type: 'ai', text: "Ik heb geen directe regelingen gevonden voor deze situatie." }]);
+        }
+    };
+
+    const handleAction = async (result) => {
+        // 1. User Intent
+        setMessages(prev => [...prev, { type: 'user', text: `Ik wil graag ${result.title} regelen.` }]);
+
+        // 2. Visualizer Feedback
+        const { agentKey } = result;
+        setStatus(agentKey, 'active');
+        addLog(agentKey, `Start aanvraagproces: ${result.title}`);
+
         await new Promise(r => setTimeout(r, 1000));
 
-        let allResults = [];
-        const agents = Object.values(AgencyAgents);
+        addLog(agentKey, "Gegevens verifiëren...");
+        await new Promise(r => setTimeout(r, 800));
 
-        for (const agent of agents) {
-            try {
-                const results = await agent.analyze(text);
-                if (results && results.length > 0) {
-                    const enriched = results.map(r => ({
-                        ...r,
-                        org: agent.name,
-                        icon: agent.icon,
-                        color: agent.color,
-                        status: 'ready'
-                    }));
-                    allResults = [...allResults, ...enriched];
-                }
-            } catch (e) {
-                console.error("Agent error:", e);
-            }
-        }
+        addLog(agentKey, "Aanvraag succesvol ingediend");
+        setStatus(agentKey, 'success');
 
-        // 4. Show Results
-        if (allResults.length > 0) {
-            const unique = [];
-            const ids = new Set();
-            allResults.forEach(r => {
-                if (!ids.has(r.id)) {
-                    ids.add(r.id);
-                    unique.push(r);
-                }
-            });
-
-            setRegulations(unique);
-            setMessages(prev => [...prev, { type: 'ai', text: `Op basis van uw situatie ("${text}") heb ik de volgende rechten en plichten voor u gevonden.` }]);
-        } else {
-            setMessages(prev => [...prev, { type: 'ai', text: 'Ik zie geen directe impact op uw rechten of plichten voor deze specifieke wijziging. Heeft u nog andere details die van belang kunnen zijn?' }]);
-        }
-
-        setIsProcessing(false);
+        // 3. Chat Response
+        setMessages(prev => [...prev, { type: 'ai', text: `Geregeld! Ik heb de aanvraag voor ${result.title} direct voor u in orde gemaakt bij het ${result.source}. U ontvangt binnen enkele minuten een bevestiging.` }]);
     };
-
-    // --- 3. Application Logic ---
-    const [selectedIds, setSelectedIds] = useState([]);
-
-    // --- 3. Application Logic ---
-    const toggleSelection = (id) => {
-        setSelectedIds(prev =>
-            prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
-        );
-    };
-
-    const handleBulkApply = () => {
-        if (selectedIds.length === 0) return;
-
-        const selectedRegs = regulations.filter(r => selectedIds.includes(r.id));
-        const names = selectedRegs.map(r => r.title).join(', ');
-
-        setMessages(prev => [...prev, { type: 'user', text: `Start aanvraag voor: ${names}.` }]);
-
-        setTimeout(() => {
-            setMessages(prev => [...prev, { type: 'ai', text: `Ik zet de ${selectedIds.length} aanvragen klaar bij de betreffende instanties. Een moment...` }]);
-
-            setTimeout(() => {
-                setMessages(prev => [...prev, { type: 'system', text: `🚀 Batch verwerking gestart...` }]);
-
-                setTimeout(() => {
-                    setMessages(prev => [...prev, { type: 'system', text: `✅ Alle aanvragen succesvol ingediend.` }]);
-                    setRegulations(prev => prev.map(r => selectedIds.includes(r.id) ? { ...r, status: 'Aangevraagd' } : r));
-                    setSelectedIds([]); // Reset selection
-                }, 1500);
-            }, 1000);
-        }, 600);
-    };
-
-    const suggestions = [
-        "Ik ben mijn baan kwijtgeraakt",
-        "Mijn inkomen is gedaald",
-        "Ik verwacht een kind",
-        "Ik heb schulden"
-    ];
-
-    if (!isLoggedIn) {
-        return (
-            <div className="digid-login-container">
-                <style>{`
-                    .digid-login-container {
-                        display: flex; flex-direction: column; align-items: center; justify-content: center;
-                        height: 100vh; width: 100vw; background: #f0f2f5; font-family: 'Segoe UI', sans-serif;
-                    }
-                    .digid-card {
-                        background: white; width: 400px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1); overflow: hidden;
-                    }
-                    .digid-header {
-                        background: #ff6200; padding: 20px; display: flex; align-items: center; gap: 12px;
-                    }
-                    .digid-logo { width: 40px; height: 40px; background: white; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #ff6200; font-size: 1.2rem; }
-                    .digid-title { color: white; font-size: 1.2rem; font-weight: 600; }
-                    .digid-body { padding: 30px; display: flex; flex-direction: column; gap: 20px; }
-                    .login-btn {
-                        background: #01689b; color: white; border: none; padding: 12px; border-radius: 4px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s;
-                    }
-                    .login-btn:hover { background: #005a87; }
-                    .qr-placeholder {
-                        width: 150px; height: 150px; background: #eee; margin: 0 auto; display: flex; align-items: center; justify-content: center; color: #888; border: 2px dashed #ccc;
-                    }
-                    .spinner-orange {
-                        width: 24px; height: 24px; border: 3px solid #ffe0cc; border-top: 3px solid #ff6200; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto;
-                    }
-                    @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-                `}</style>
-                <div className="digid-card">
-                    <div className="digid-header">
-                        <div className="digid-logo">D</div>
-                        <div className="digid-title">DigiD</div>
-                    </div>
-                    <div className="digid-body">
-                        {loginStep === 'start' && (
-                            <>
-                                <h3 style={{ margin: 0, color: '#333' }}>Inloggen</h3>
-                                <p style={{ margin: 0, color: '#666', fontSize: '0.9rem' }}>Log veilig in met uw DigiD app of gebruikersnaam.</p>
-                                <div className="qr-placeholder">QR Code</div>
-                                <button className="login-btn" onClick={handleDigiDLogin}>Inloggen met DigiD</button>
-                            </>
-                        )}
-                        {loginStep === 'scanning' && (
-                            <div style={{ textAlign: 'center', padding: '20px' }}>
-                                <div className="spinner-orange" style={{ width: '40px', height: '40px', marginBottom: '16px' }}></div>
-                                <p>Gegevens controleren...</p>
-                            </div>
-                        )}
-                        {loginStep === 'success' && (
-                            <div style={{ textAlign: 'center', padding: '20px', color: '#398646' }}>
-                                <div style={{ fontSize: '3rem', marginBottom: '10px' }}>✓</div>
-                                <p style={{ fontWeight: 'bold' }}>Succesvol ingelogd</p>
-                                <p style={{ fontSize: '0.9rem', color: '#666' }}>U wordt doorgestuurd...</p>
-                            </div>
-                        )}
-                    </div>
-                </div>
-                <div style={{ marginTop: '20px', color: '#888', fontSize: '0.8rem' }}>Veilig inloggen bij de Rijksoverheid</div>
-            </div>
-        );
-    }
 
     return (
-        <ErrorBoundary>
-            <div className="gov-intake-container">
-                <style>{`
-                    :root {
-                        --primary-color: #0052cc;
-                        --bg-color: #f4f5f7;
-                        --panel-bg: rgba(255, 255, 255, 0.85);
-                        --glass-border: 1px solid rgba(255, 255, 255, 0.5);
-                        --shadow-soft: 0 8px 32px rgba(0, 0, 0, 0.05);
-                    }
-
-                    .gov-intake-container {
-                        display: flex;
-                        height: 100vh;
-                        width: 100vw;
-                        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
-                        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-                        overflow: hidden;
-                        padding: 20px;
-                        gap: 20px;
-                        box-sizing: border-box;
-                    }
-                    
-                    /* Glassmorphism Panels */
-                    .glass-panel {
-                        background: var(--panel-bg);
-                        backdrop-filter: blur(12px);
-                        -webkit-backdrop-filter: blur(12px);
-                        border-radius: 24px;
-                        border: var(--glass-border);
-                        box-shadow: var(--shadow-soft);
-                        display: flex;
-                        flex-direction: column;
-                        overflow: hidden;
-                        transition: all 0.3s ease;
-                    }
-
-                    /* Left Panel: User Data */
-                    .user-data-section {
-                        width: 340px;
-                        padding: 30px;
-                        z-index: 10;
-                        overflow-y: auto;
-                    }
-                    
-                    .user-avatar-large {
-                        width: 80px; height: 80px; 
-                        background: linear-gradient(135deg, #0052cc 0%, #003d99 100%);
-                        color: white;
-                        border-radius: 50%; 
-                        display: flex; align-items: center; justify-content: center;
-                        font-size: 2rem; font-weight: 700; 
-                        margin: 0 auto 24px auto;
-                        box-shadow: 0 4px 12px rgba(0, 82, 204, 0.3);
-                    }
-
-                    .data-section-title {
-                        font-size: 0.7rem; color: #6b778c; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
-                        margin: 16px 0 8px 0; border-bottom: 1px solid rgba(0,0,0,0.1); padding-bottom: 4px;
-                    }
-
-                    .data-card {
-                        background: rgba(255,255,255,0.6);
-                        border: 1px solid rgba(0,0,0,0.05);
-                        border-radius: 8px;
-                        padding: 8px 12px;
-                        margin-bottom: 6px;
-                        transition: transform 0.2s;
-                    }
-                    .data-card:hover { transform: translateY(-1px); background: white; }
-                    .data-label { font-size: 0.65rem; color: #6b778c; text-transform: uppercase; font-weight: 600; margin-bottom: 2px; letter-spacing: 0.3px; }
-                    .data-value { font-size: 0.85rem; color: #172b4d; font-weight: 500; }
-
-                    /* Center Panel: Chat */
-                    .chat-section {
-                        flex: 1;
-                        position: relative;
-                    }
-                    
-                    /* Agency Scope Bar */
-                    .agency-scope-bar { 
-                        padding: 16px 24px; 
-                        background: rgba(255,255,255,0.5); 
-                        border-bottom: 1px solid rgba(0,0,0,0.05); 
-                        display: flex; align-items: center; gap: 12px; 
-                        overflow-x: auto;
-                    }
-                    .scope-label { font-size: 0.75rem; color: #6b778c; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-right: 8px; white-space: nowrap; }
-                    .scope-item { 
-                        display: flex; align-items: center; gap: 8px;
-                        padding: 6px 12px; 
-                        background: white; 
-                        border-radius: 20px; 
-                        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-                        font-size: 0.9rem; 
-                        font-weight: 600;
-                        color: #42526e;
-                        transition: transform 0.2s, box-shadow 0.2s; 
-                        cursor: help;
-                        white-space: nowrap;
-                    }
-                    .scope-item:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
-                    .scope-icon { font-size: 1.2rem; }
-
-                    .messages-area {
-                        flex: 1;
-                        padding: 24px;
-                        overflow-y: auto;
-                        display: flex;
-                        flex-direction: column;
-                        gap: 20px;
-                    }
-                    
-                    .message-bubble {
-                        max-width: 80%;
-                        padding: 12px 16px;
-                        border-radius: 16px;
-                        line-height: 1.5;
-                        font-size: 0.9rem;
-                        position: relative;
-                        animation: fadeIn 0.3s ease-out;
-                    }
-                    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-
-                    .message-bubble.ai { 
-                        background: white; 
-                        color: #172b4d; 
-                        align-self: flex-start; 
-                        border-bottom-left-radius: 4px; 
-                        box-shadow: 0 2px 8px rgba(0,0,0,0.05);
-                    }
-                    .message-bubble.user { 
-                        background: #0052cc; 
-                        color: white; 
-                        align-self: flex-end; 
-                        border-bottom-right-radius: 4px; 
-                        box-shadow: 0 4px 12px rgba(0, 82, 204, 0.2);
-                    }
-                    .message-bubble.system { 
-                        background: rgba(0,0,0,0.03); 
-                        color: #5e6c84; 
-                        align-self: center; 
-                        text-align: center; 
-                        font-size: 0.75rem; 
-                        padding: 6px 12px; 
-                        border-radius: 100px;
-                        border: 1px solid rgba(0,0,0,0.05);
-                    }
-
-                    .input-area { 
-                        padding: 16px; 
-                        background: rgba(255,255,255,0.8); 
-                        border-top: 1px solid rgba(0,0,0,0.05); 
-                        display: flex; 
-                        flex-direction: column;
-                        gap: 12px; 
-                    }
-                    
-                    .suggestions-row {
-                        display: flex;
-                        gap: 8px;
-                        overflow-x: auto;
-                        padding-bottom: 4px;
-                    }
-                    .suggestion-chip {
-                        background: white;
-                        border: 1px solid #dfe1e6;
-                        padding: 6px 12px;
-                        border-radius: 16px;
-                        font-size: 0.75rem;
-                        color: #42526e;
-                        cursor: pointer;
-                        white-space: nowrap;
-                        transition: all 0.2s;
-                        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-                    }
-                    .suggestion-chip:hover {
-                        background: #deebff;
-                        color: #0052cc;
-                        border-color: #0052cc;
-                        transform: translateY(-1px);
-                    }
-
-                    .input-wrapper { display: flex; gap: 10px; }
-                    .input-field { 
-                        flex: 1; 
-                        padding: 12px; 
-                        border: 2px solid transparent; 
-                        background: white;
-                        border-radius: 12px; 
-                        font-size: 0.9rem; 
-                        outline: none; 
-                        transition: all 0.2s; 
-                        box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
-                    }
-                    .input-field:focus { border-color: #0052cc; box-shadow: 0 0 0 4px rgba(0, 82, 204, 0.1); }
-                    
-                    .send-btn { 
-                        padding: 0 24px; 
-                        background: #0052cc; 
-                        color: white; 
-                        border: none; 
-                        border-radius: 12px; 
-                        cursor: pointer; 
-                        font-weight: 700; 
-                        font-size: 0.9rem; 
-                        transition: all 0.2s; 
-                        box-shadow: 0 4px 12px rgba(0, 82, 204, 0.2);
-                    }
-                    .send-btn:hover { background: #0065ff; transform: translateY(-2px); }
-
-                    /* Right Panel: Rights */
-                    .rights-section {
-                        width: 400px;
-                        padding: 0;
-                        overflow: hidden;
-                        display: flex;
-                        flex-direction: column;
-                    }
-                    
-                    .rights-scroll-area {
-                        flex: 1;
-                        overflow-y: auto;
-                        padding: 20px;
-                    }
-
-                    .regulation-card { 
-                        background: white; 
-                        padding: 16px; 
-                        border-radius: 12px; 
-                        margin-bottom: 12px; 
-                        box-shadow: 0 2px 8px rgba(0,0,0,0.05); 
-                        border: 2px solid transparent; 
-                        transition: all 0.2s ease; 
-                        position: relative;
-                        overflow: hidden;
-                        cursor: pointer;
-                        display: flex;
-                        gap: 12px;
-                    }
-                    .regulation-card:hover { transform: translateY(-2px); box-shadow: 0 8px 16px rgba(0,0,0,0.1); }
-                    .regulation-card.selected { border-color: #0052cc; background: #f0f7ff; }
-                    
-                    .checkbox-wrapper { display: flex; align-items: flex-start; padding-top: 4px; }
-                    .custom-checkbox {
-                        width: 20px; height: 20px;
-                        border: 2px solid #dfe1e6;
-                        border-radius: 6px;
-                        display: flex; align-items: center; justify-content: center;
-                        background: white;
-                        color: white;
-                        font-size: 0.8rem;
-                        font-weight: 800;
-                        transition: all 0.2s;
-                    }
-                    .custom-checkbox.checked { background: #0052cc; border-color: #0052cc; }
-
-                    .reg-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
-                    .reg-title { font-weight: 800; color: #172b4d; font-size: 0.9rem; line-height: 1.3; }
-                    .reg-org { font-size: 0.65rem; color: #6b778c; font-weight: 600; margin-top: 2px; text-transform: uppercase; }
-                    .reg-icon { font-size: 1.5rem; opacity: 0.9; }
-                    
-                    .reg-amount { font-size: 1.2rem; font-weight: 800; color: #0052cc; margin-bottom: 2px; letter-spacing: -0.5px; }
-                    .reg-freq { font-size: 0.7rem; color: #6b778c; font-weight: 500; margin-bottom: 8px; }
-                    .reg-desc { font-size: 0.75rem; color: #42526e; line-height: 1.4; margin-bottom: 0; }
-                    
-                    .bulk-action-bar {
-                        padding: 16px;
-                        background: white;
-                        border-top: 1px solid rgba(0,0,0,0.05);
-                        display: flex; justify-content: center;
-                        z-index: 10;
-                        box-shadow: 0 -4px 12px rgba(0,0,0,0.05);
-                    }
-                    .bulk-apply-btn {
-                        width: 100%;
-                        padding: 12px;
-                        background: #0052cc;
-                        color: white;
-                        border: none;
-                        border-radius: 12px;
-                        font-weight: 700;
-                        font-size: 0.9rem;
-                        cursor: pointer;
-                        box-shadow: 0 4px 12px rgba(0, 82, 204, 0.3);
-                        transition: all 0.2s;
-                    }
-                    .bulk-apply-btn:disabled { background: #dfe1e6; color: #a5adba; cursor: not-allowed; box-shadow: none; }
-                    .bulk-apply-btn:not(:disabled):hover { background: #0065ff; transform: translateY(-2px); }
-
-                    .typing-indicator { text-align: center; color: #6b778c; font-style: italic; margin-top: 10px; font-weight: 500; font-size: 0.8rem; }
-                `}</style>
-
-                {/* Left Panel: User Data (E-Wallet Style) */}
-                <div className="glass-panel user-data-section">
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '20px' }}>
-                        <h3 style={{ margin: 0, fontWeight: '800', color: '#172b4d', fontSize: '1.2rem' }}>Mijn ID Wallet</h3>
-                        <div style={{ fontSize: '1.5rem' }}>💼</div>
+        <div className={`split-screen ${showEngine ? 'engine-visible' : ''}`}>
+            {/* LEFT: Citizen View */}
+            <div className="citizen-view">
+                <div className="header">
+                    <div className="logo">🇳🇱</div>
+                    <h1>Mijn Overheid</h1>
+                    <div className="header-controls">
+                        <button className="toggle-engine" onClick={() => setShowEngine(!showEngine)}>
+                            {showEngine ? 'Hide Engine' : 'Show Engine'}
+                        </button>
+                        <button className="switch-dashboard" onClick={onSwitchToDashboard}>
+                            Naar Case Board →
+                        </button>
                     </div>
-
-                    {userData ? (
-                        <div className="animate-fadeIn wallet-container">
-                            <style>{`
-                                .wallet-container { display: flex; flex-direction: column; gap: 12px; }
-                                .wallet-card {
-                                    background: linear-gradient(135deg, #ffffff 0%, #f4f5f7 100%);
-                                    border-radius: 12px;
-                                    padding: 12px;
-                                    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-                                    border: 1px solid rgba(255,255,255,0.8);
-                                    position: relative;
-                                    overflow: hidden;
-                                    transition: transform 0.2s;
-                                }
-                                .wallet-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(0,0,0,0.12); }
-                                .wallet-card::before {
-                                    content: ''; position: absolute; top: 0; left: 0; width: 4px; height: 100%;
-                                    background: #0052cc;
-                                }
-                                .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-                                .card-title { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; color: #42526e; letter-spacing: 0.5px; }
-                                .verified-badge { 
-                                    display: flex; align-items: center; gap: 4px; 
-                                    font-size: 0.55rem; color: #006644; background: #e3fcef; 
-                                    padding: 2px 6px; border-radius: 8px; font-weight: 700;
-                                }
-                                .card-row { display: flex; justify-content: space-between; margin-bottom: 4px; }
-                                .card-label { font-size: 0.6rem; color: #6b778c; }
-                                .card-value { font-size: 0.75rem; font-weight: 600; color: #172b4d; text-align: right; }
-                                .issuer-tag { font-size: 0.55rem; color: #97a0af; margin-top: 6px; text-align: right; font-style: italic; }
-                            `}</style>
-
-                            {/* Personal Identity Card */}
-                            <div className="wallet-card">
-                                <div className="card-header">
-                                    <span className="card-title">Persoonsgegevens</span>
-                                    <span className="verified-badge">✓ BRP</span>
-                                </div>
-                                <div className="card-row">
-                                    <span className="card-label">Naam</span>
-                                    <span className="card-value">{userData.personal.name}</span>
-                                </div>
-                                <div className="card-row">
-                                    <span className="card-label">BSN</span>
-                                    <span className="card-value">{userData.personal.bsn}</span>
-                                </div>
-                                <div className="card-row">
-                                    <span className="card-label">Geboren</span>
-                                    <span className="card-value">{userData.personal.dob}</span>
-                                </div>
-                                <div className="issuer-tag">Bron: Basisregistratie Personen</div>
-                            </div>
-
-                            {/* Work & Income Card */}
-                            <div className="wallet-card" style={{ borderLeftColor: '#0052cc' }}>
-                                <style>{`.wallet-card:nth-child(2)::before { background: #FF9800; }`}</style>
-                                <div className="card-header">
-                                    <span className="card-title">Werk & Inkomen</span>
-                                    <span className="verified-badge" style={{ color: '#B76E00', background: '#FFFAE6' }}>✓ UWV</span>
-                                </div>
-                                <div className="card-row">
-                                    <span className="card-label">Werkgever</span>
-                                    <span className="card-value">{userData.work.employer}</span>
-                                </div>
-                                <div className="card-row">
-                                    <span className="card-label">Inkomen</span>
-                                    <span className="card-value">{userData.work.income}</span>
-                                </div>
-                                <div className="card-row">
-                                    <span className="card-label">Contract</span>
-                                    <span className="card-value">{userData.work.contract}</span>
-                                </div>
-                                <div className="issuer-tag">Bron: Polisadministratie</div>
-                            </div>
-
-                            {/* Assets Card */}
-                            <div className="wallet-card">
-                                <style>{`.wallet-card:nth-child(3)::before { background: #00B8D9; }`}</style>
-                                <div className="card-header">
-                                    <span className="card-title">Vermogen</span>
-                                    <span className="verified-badge" style={{ color: '#0052CC', background: '#E6FCFF' }}>✓ Belastingdienst</span>
-                                </div>
-                                <div className="card-row">
-                                    <span className="card-label">Woning</span>
-                                    <span className="card-value">{userData.assets.housing}</span>
-                                </div>
-                                <div className="card-row">
-                                    <span className="card-label">Spaargeld</span>
-                                    <span className="card-value">{userData.assets.savings}</span>
-                                </div>
-                                <div className="issuer-tag">Bron: VIA 2024</div>
-                            </div>
-                        </div>
-                    ) : (
-                        <div style={{ textAlign: 'center', color: '#6b778c', marginTop: '60px' }}>
-                            <div style={{ fontSize: '2.5rem', marginBottom: '16px', animation: 'spin 1s linear infinite' }}>↻</div>
-                            <div>Wallet laden...</div>
-                        </div>
-                    )}
                 </div>
 
-                {/* Center Panel: Chat */}
-                <div className="glass-panel chat-section">
-                    {/* Agency Scope Bar */}
-                    <div className="agency-scope-bar">
-                        <span className="scope-label">Actieve Bronnen:</span>
-                        {Object.values(AgencyAgents).map(agent => (
-                            <div key={agent.id} className="scope-item" title={agent.name}>
-                                <span className="scope-icon">{agent.icon}</span>
-                                <span>{agent.name}</span>
-                            </div>
-                        ))}
-                    </div>
+                <div className="chat-area">
+                    <div className="msg ai">Goedemiddag. Vertel mij wat er speelt, dan zoek ik uit wat u moet regelen.</div>
+                    {messages.map((m, i) => (
+                        <div key={i} className={`msg ${m.type}`}>{m.text}</div>
+                    ))}
 
-                    <div className="messages-area">
-                        {messages.map((msg, idx) => (
-                            <div key={idx} className={`message-bubble ${msg.type}`}>
-                                {msg.text}
-                            </div>
-                        ))}
-                        {isProcessing && (
-                            <div className="typing-indicator">... aan het analyseren ...</div>
-                        )}
-                        <div ref={messagesEndRef} />
-                    </div>
-
-                    <div className="input-area">
-                        <div className="suggestions-row">
-                            {suggestions.map((s, i) => (
-                                <button key={i} className="suggestion-chip" onClick={() => handleSendMessage(s)} disabled={isProcessing}>
-                                    {s}
-                                </button>
+                    {results.length > 0 && (
+                        <div className="results-grid animate-slide-up">
+                            {results.map((r, i) => (
+                                <div key={i} className="result-card">
+                                    <div className="card-badge">{r.source}</div>
+                                    <h3>{r.title}</h3>
+                                    <p>{r.description}</p>
+                                    <div className="card-amount">{r.amount}</div>
+                                    <button onClick={() => handleAction(r)}>Direct regelen</button>
+                                </div>
                             ))}
                         </div>
-                        <div className="input-wrapper">
-                            <input
-                                className="input-field"
-                                placeholder="Typ uw bericht..."
-                                value={inputValue}
-                                onChange={e => setInputValue(e.target.value)}
-                                onKeyDown={e => e.key === 'Enter' && handleSendMessage()}
-                                disabled={isProcessing}
-                            />
-                            <button
-                                className="send-btn"
-                                onClick={() => handleSendMessage()}
-                                disabled={isProcessing}
-                            >
-                                ➤
-                            </button>
-                        </div>
-                    </div>
+                    )}
+                    <div ref={bottomRef} />
                 </div>
 
-                {/* Right Panel: Rights */}
-                <div className="glass-panel rights-section">
-                    <div className="rights-scroll-area">
-                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-                            <h2 style={{ fontSize: '1.1rem', fontWeight: '800', color: '#172b4d', margin: 0 }}>Rechten & Plichten</h2>
-                            {regulations.length > 0 && (
-                                <div style={{ fontSize: '0.75rem', color: '#6b778c', fontWeight: '600' }}>
-                                    {regulations.filter(r => selectedIds.includes(r.id)).length} geselecteerd
-                                </div>
-                            )}
-                        </div>
-
-                        {regulations.length === 0 ? (
-                            <div style={{ textAlign: 'center', color: '#6b778c', marginTop: '60px', padding: '0 20px' }}>
-                                <div style={{ fontSize: '2.5rem', marginBottom: '16px', opacity: 0.3 }}>⚖️</div>
-                                <p style={{ lineHeight: '1.5', fontSize: '0.85rem' }}>Nog geen impact berekend.<br />Beschrijf uw situatie in de chat.</p>
-                            </div>
-                        ) : (
-                            <div style={{ paddingBottom: '20px' }}>
-                                {regulations.map(reg => (
-                                    <div
-                                        key={reg.id}
-                                        className={`regulation-card ${selectedIds.includes(reg.id) ? 'selected' : ''}`}
-                                        onClick={() => toggleSelection(reg.id)}
-                                    >
-                                        <div className="checkbox-wrapper">
-                                            <div className={`custom-checkbox ${selectedIds.includes(reg.id) ? 'checked' : ''}`}>
-                                                {selectedIds.includes(reg.id) && '✓'}
-                                            </div>
-                                        </div>
-                                        <div style={{ flex: 1 }}>
-                                            <div className="reg-header">
-                                                <div>
-                                                    <div className="reg-title">{reg.title}</div>
-                                                    <div className="reg-org">{reg.org}</div>
-                                                </div>
-                                                <div className="reg-icon">{reg.icon}</div>
-                                            </div>
-                                            <div className="reg-amount">{reg.amount}</div>
-                                            <div className="reg-freq">{reg.frequency}</div>
-                                            <p className="reg-desc">{reg.description}</p>
-
-                                            {reg.obligations && (
-                                                <div style={{ marginTop: '8px', padding: '8px', background: '#fff0b3', borderRadius: '6px', fontSize: '0.7rem' }}>
-                                                    <strong>⚠️ Verplichtingen:</strong>
-                                                    <ul style={{ margin: '4px 0 0 0', paddingLeft: '16px' }}>
-                                                        {reg.obligations.map((obl, i) => <li key={i}>{obl}</li>)}
-                                                    </ul>
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-                                ))}
-                            </div>
-                        )}
+                <div className="input-area">
+                    <div className="suggestions">
+                        <span className="label">Probeer een scenario:</span>
+                        {["Ik ben ZZP'er en zwanger", "Ontslagen en schulden", "Pensioen en weinig geld"].map(t => (
+                            <button key={t} onClick={() => handleSend(t)}>{t}</button>
+                        ))}
                     </div>
-
-                    {/* Bulk Action Bar */}
-                    {regulations.length > 0 && (
-                        <div className="bulk-action-bar">
-                            <button className="bulk-apply-btn" onClick={handleBulkApply} disabled={selectedIds.length === 0}>
-                                {selectedIds.length === 0 ? 'Selecteer regelingen' : `Start ${selectedIds.length} Aanvragen`}
-                            </button>
-                        </div>
-                    )}
+                    <div className="input-wrapper">
+                        <input
+                            value={input}
+                            onChange={e => setInput(e.target.value)}
+                            onKeyDown={e => e.key === 'Enter' && handleSend()}
+                            placeholder="Typ uw situatie..."
+                        />
+                        <button onClick={() => handleSend()}>→</button>
+                    </div>
                 </div>
             </div>
-        </ErrorBoundary>
+
+            {/* RIGHT: Agent Visualizer */}
+            {showEngine && (
+                <div className="engine-view animate-slide-in-right">
+                    <div className="engine-header">
+                        <h2>Agent Orchestrator</h2>
+                        <div className="live-badge">LIVE</div>
+                    </div>
+                    <div className="agents-grid">
+                        <AgentNode agent={AgencyAgents.orchestrator} status={agentStates.orchestrator.status} logs={agentStates.orchestrator.logs} />
+                        <div className="sub-agents">
+                            <AgentNode agent={AgencyAgents.uwv} status={agentStates.uwv.status} logs={agentStates.uwv.logs} />
+                            <AgentNode agent={AgencyAgents.belastingdienst} status={agentStates.belastingdienst.status} logs={agentStates.belastingdienst.logs} />
+                            <AgentNode agent={AgencyAgents.gemeente} status={agentStates.gemeente.status} logs={agentStates.gemeente.logs} />
+                            <AgentNode agent={AgencyAgents.svb} status={agentStates.svb.status} logs={agentStates.svb.logs} />
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            <style>{`
+                .split-screen { display: grid; grid-template-columns: 1fr; height: 100vh; font-family: 'Inter', sans-serif; overflow: hidden; transition: all 0.3s ease; }
+                .split-screen.engine-visible { grid-template-columns: 1fr 450px; }
+
+                /* Citizen View */
+                .citizen-view { background: #f8fafc; display: flex; flex-direction: column; border-right: 1px solid #e2e8f0; }
+                .header { padding: 20px; background: white; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+                .logo { font-size: 24px; }
+                .header h1 { font-size: 18px; font-weight: 700; color: #0f172a; margin: 0; flex: 1; }
+                .header-controls { display: flex; gap: 10px; }
+                .toggle-engine, .switch-dashboard { background: #f1f5f9; border: 1px solid #e2e8f0; padding: 6px 12px; border-radius: 8px; font-size: 12px; cursor: pointer; color: #64748b; font-weight: 600; }
+                .toggle-engine:hover, .switch-dashboard:hover { background: #e2e8f0; color: #0f172a; }
+                .switch-dashboard { background: #0f172a; color: white; border: none; }
+                .switch-dashboard:hover { background: #1e293b; color: white; }
+
+                .chat-area { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; max-width: 900px; margin: 0 auto; width: 100%; }
+                .msg { max-width: 80%; padding: 16px 20px; border-radius: 16px; font-size: 15px; line-height: 1.5; }
+                .msg.ai { background: white; border: 1px solid #e2e8f0; align-self: flex-start; border-bottom-left-radius: 4px; color: #334155; }
+                .msg.user { background: #0f172a; color: white; align-self: flex-end; border-bottom-right-radius: 4px; }
+
+                .results-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 16px; }
+                .result-card { background: white; padding: 20px; border-radius: 12px; border: 1px solid #e2e8f0; box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+                .card-badge { display: inline-block; background: #e0f2fe; color: #0369a1; font-size: 11px; font-weight: 700; padding: 4px 8px; border-radius: 12px; margin-bottom: 12px; }
+                .result-card h3 { margin: 0 0 8px 0; font-size: 16px; color: #0f172a; }
+                .result-card p { font-size: 13px; color: #64748b; margin-bottom: 16px; line-height: 1.4; }
+                .card-amount { font-size: 18px; font-weight: 700; color: #0f172a; margin-bottom: 16px; }
+                .result-card button { width: 100%; background: #0f172a; color: white; border: none; padding: 10px; border-radius: 8px; font-weight: 600; cursor: pointer; }
+
+                .input-area { padding: 20px; background: white; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; align-items: center; }
+                .suggestions { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; justify-content: center; }
+                .suggestions .label { font-size: 12px; color: #94a3b8; margin-right: 8px; display: flex; align-items: center; }
+                .suggestions button { background: #f1f5f9; border: none; padding: 8px 16px; border-radius: 20px; font-size: 13px; color: #475569; cursor: pointer; transition: all 0.2s; }
+                .suggestions button:hover { background: #e2e8f0; color: #0f172a; }
+                .input-wrapper { display: flex; gap: 12px; max-width: 900px; width: 100%; }
+                .input-wrapper input { flex: 1; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 12px; font-size: 15px; outline: none; }
+                .input-wrapper button { background: #0f172a; color: white; border: none; width: 48px; border-radius: 12px; cursor: pointer; font-size: 20px; }
+
+                /* Engine View */
+                .engine-view { background: #1e293b; color: white; display: flex; flex-direction: column; border-left: 1px solid #334155; height: 100%; }
+                .engine-header { padding: 20px; border-bottom: 1px solid #334155; display: flex; justify-content: space-between; align-items: center; }
+                .engine-header h2 { font-size: 14px; font-weight: 600; margin: 0; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+                .live-badge { background: #ef4444; color: white; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; animation: pulse 2s infinite; }
+
+                .agents-grid { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 24px; }
+                .sub-agents { display: flex; flex-direction: column; gap: 16px; padding-left: 20px; border-left: 2px dashed #334155; margin-left: 20px; }
+
+                .agent-node { background: #0f172a; border: 1px solid #334155; border-radius: 12px; overflow: hidden; transition: all 0.3s; }
+                .agent-node.active { border-color: #3b82f6; box-shadow: 0 0 20px rgba(59, 130, 246, 0.1); }
+                .agent-node.success { border-color: #22c55e; }
+
+                .agent-header { padding: 12px; background: #1e293b; border-bottom: 1px solid #334155; display: flex; align-items: center; gap: 12px; }
+                .agent-icon { width: 32px; height: 32px; background: #334155; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-weight: 700; }
+                .agent-meta { flex: 1; }
+                .agent-name { display: block; font-size: 14px; font-weight: 600; }
+                .agent-role { display: block; font-size: 11px; color: #94a3b8; }
+                .status-indicator { width: 8px; height: 8px; border-radius: 50%; background: #475569; }
+                .status-indicator.active { background: #3b82f6; box-shadow: 0 0 10px #3b82f6; }
+                .status-indicator.success { background: #22c55e; }
+
+                .agent-logs { padding: 12px; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #94a3b8; max-height: 150px; overflow-y: auto; }
+                .log-line { margin-bottom: 4px; display: flex; gap: 8px; }
+                .log-time { color: #475569; min-width: 50px; }
+                .log-text { color: #cbd5e1; }
+                .typing { color: #3b82f6; font-style: italic; }
+
+                @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.5; } 100% { opacity: 1; } }
+                @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+                @keyframes slideInRight { from { transform: translateX(100%); } to { transform: translateX(0); } }
+                .animate-slide-up { animation: slideUp 0.5s ease-out; }
+                .animate-slide-in-right { animation: slideInRight 0.3s ease-out; }
+            `}</style>
+        </div>
     );
 };
 

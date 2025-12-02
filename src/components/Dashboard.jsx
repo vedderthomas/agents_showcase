@@ -148,83 +148,99 @@ const Dashboard = () => {
 
                 /* Sidebar */
                 .sidebar {
-                    background: white;
+                    background: var(--surface-color);
                     border-right: 1px solid var(--border-color);
                     padding: 24px;
                     display: flex;
                     flex-direction: column;
+                    z-index: 10;
                 }
 
                 .sidebar-header {
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
-                    margin-bottom: 24px;
+                    margin-bottom: 32px;
+                    padding-bottom: 0;
                 }
 
                 .sidebar-header h2 {
-                    color: var(--primary-color);
+                    color: var(--text-primary);
                     margin: 0;
-                    font-size: 1.5rem;
+                    font-size: 1.25rem;
+                    font-weight: 700;
+                    letter-spacing: -0.02em;
                 }
 
                 .badge {
-                    background: #e6f2ff;
+                    background: var(--primary-soft);
                     color: var(--primary-color);
-                    padding: 4px 12px;
-                    border-radius: 12px;
-                    font-size: 0.85rem;
-                    font-weight: 600;
+                    padding: 4px 10px;
+                    border-radius: 20px;
+                    font-size: 0.75rem;
+                    font-weight: 700;
                 }
 
                 .case-item {
                     display: flex;
                     align-items: center;
-                    gap: 16px;
+                    gap: 12px;
                     padding: 16px;
-                    border-radius: 12px;
+                    border-radius: var(--radius-md);
                     cursor: pointer;
-                    transition: all 0.2s;
+                    transition: all 0.2s ease;
                     margin-bottom: 8px;
                     border: 1px solid transparent;
                 }
 
                 .case-item:hover {
-                    background: var(--bg-color);
+                    background: var(--surface-hover);
+                    transform: translateX(4px);
                 }
 
                 .case-item.active {
-                    background: #e6f2ff;
-                    border-color: var(--primary-color);
+                    background: white;
+                    border-color: var(--border-color);
+                    box-shadow: var(--shadow-md);
                 }
 
                 .case-avatar {
                     width: 40px;
                     height: 40px;
-                    background: var(--primary-color);
-                    color: white;
-                    border-radius: 50%;
+                    background: var(--primary-soft);
+                    color: var(--primary-color);
+                    border-radius: 12px;
                     display: flex;
                     align-items: center;
                     justify-content: center;
-                    font-weight: bold;
-                    font-size: 1.2rem;
+                    font-weight: 700;
+                    font-size: 1rem;
+                    transition: all 0.3s;
+                }
+                
+                .case-item.active .case-avatar {
+                    background: var(--primary-color);
+                    color: white;
+                    box-shadow: 0 4px 12px rgba(0, 119, 255, 0.3);
                 }
 
                 .case-info {
                     display: flex;
                     flex-direction: column;
                     flex: 1;
+                    gap: 4px;
                 }
 
                 .case-name {
                     font-weight: 600;
                     color: var(--text-primary);
+                    font-size: 0.95rem;
                 }
 
                 .case-type {
-                    font-size: 0.85rem;
+                    font-size: 0.75rem;
                     color: var(--text-secondary);
+                    font-weight: 500;
                 }
 
                 .status-dot {
@@ -232,27 +248,35 @@ const Dashboard = () => {
                     height: 8px;
                     border-radius: 50%;
                     margin-left: auto;
+                    box-shadow: 0 0 0 2px white;
                 }
-                .status-dot.new { background: #3b82f6; }
+                .status-dot.new { background: var(--primary-color); }
                 .status-dot.in-progress { background: #f59e0b; }
                 .status-dot.pending { background: #ef4444; }
 
                 /* Main Content */
                 .main-content {
-                    padding: 0; /* Remove padding as Header is now full width */
-                    overflow-y: auto; /* Scroll the whole page */
+                    padding: 0;
+                    overflow-y: auto;
                     display: flex;
                     flex-direction: column;
-                    height: 100vh; /* Full viewport height */
+                    height: 100vh;
+                    background: linear-gradient(to bottom right, #f8fafc, #f1f5f9);
                 }
 
                 .dashboard-header-wrapper .header {
-                    margin-left: 0 !important; /* Override default header margin */
-                    padding: 0 32px;
+                    margin-left: 0 !important;
+                    padding: 0 40px;
+                    background: rgba(255, 255, 255, 0.8);
+                    backdrop-filter: blur(12px);
+                    border-bottom: 1px solid var(--border-color);
+                    position: sticky;
+                    top: 0;
+                    z-index: 100;
                 }
                 
                 .toolbar {
-                    padding: 32px 32px 0 32px; /* Add padding back to toolbar */
+                    padding: 32px 40px 0 40px;
                     display: flex;
                     justify-content: space-between;
                     align-items: center;
@@ -260,19 +284,20 @@ const Dashboard = () => {
                     flex-shrink: 0;
                 }
 
-
-
                 .toolbar-left h1 {
                     margin: 0;
-                    font-size: 1.8rem;
+                    font-size: 1.75rem;
                     color: var(--text-primary);
+                    font-weight: 700;
+                    letter-spacing: -0.03em;
                 }
 
                 .case-id {
-                    color: var(--text-secondary);
+                    color: var(--text-tertiary);
                     font-size: 0.9rem;
                     margin-top: 4px;
                     display: block;
+                    font-family: 'JetBrains Mono', monospace;
                 }
 
                 .toolbar-right {
@@ -284,95 +309,74 @@ const Dashboard = () => {
                     background: var(--primary-color);
                     color: white;
                     border: none;
-                    padding: 12px 24px;
-                    border-radius: 8px;
+                    padding: 10px 20px;
+                    border-radius: var(--radius-full);
+                    font-size: 0.9rem;
                     font-weight: 600;
                     cursor: pointer;
-                    box-shadow: var(--shadow-sm);
+                    box-shadow: var(--shadow-glow);
                     transition: all 0.2s;
+                    display: flex;
+                    align-items: center;
+                    gap: 8px;
                 }
 
                 .btn-primary:hover:not(.disabled) {
                     background: var(--primary-dark);
-                    transform: translateY(-1px);
-                    box-shadow: var(--shadow-md);
-                }
-
-                .btn-primary.disabled {
-                    background: #ccc;
-                    cursor: not-allowed;
-                    transform: none;
-                    box-shadow: none;
+                    transform: translateY(-2px);
+                    box-shadow: 0 4px 12px rgba(0, 119, 255, 0.4);
                 }
 
                 .btn-secondary {
                     background: white;
                     color: var(--text-primary);
                     border: 1px solid var(--border-color);
-                    padding: 12px 24px;
-                    border-radius: 8px;
+                    padding: 10px 20px;
+                    border-radius: var(--radius-full);
+                    font-size: 0.9rem;
                     font-weight: 600;
                     cursor: pointer;
                     transition: all 0.2s;
                 }
 
                 .btn-secondary:hover {
-                    background: var(--bg-color);
+                    background: var(--surface-hover);
+                    border-color: var(--border-hover);
                 }
 
                 .visualization-area {
                     flex: 1;
                     display: flex;
                     flex-direction: column;
-                    padding: 0 32px 32px 32px; /* Add padding here */
+                    padding: 0 40px 40px 40px;
                 }
 
                 .glass-panel {
-                    background: rgba(255, 255, 255, 0.8);
-                    backdrop-filter: blur(10px);
-                    border-radius: 20px;
+                    background: rgba(255, 255, 255, 0.7);
+                    backdrop-filter: blur(20px);
                     border: 1px solid white;
-                    box-shadow: var(--shadow-md);
-                    padding: 24px;
+                    border-radius: 24px;
+                    box-shadow: var(--shadow-xl);
+                    padding: 32px;
                     flex: 1;
                     display: flex;
                     flex-direction: column;
                 }
 
                 .nav-tabs {
-                    display: flex;
-                    gap: 12px;
-                    margin-bottom: 24px;
-                    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-                    padding-bottom: 12px;
-                    overflow-x: auto;
-                    white-space: nowrap;
-                    scrollbar-width: none; /* Firefox */
-                }
-                .nav-tabs::-webkit-scrollbar {
-                    display: none; /* Chrome/Safari */
+                    background: rgba(0, 0, 0, 0.03);
+                    padding: 4px;
+                    border-radius: 12px;
+                    border: none;
                 }
 
                 .nav-tab {
-                    background: transparent;
-                    border: none;
-                    padding: 8px 16px;
                     border-radius: 8px;
-                    color: var(--text-secondary);
-                    font-weight: 600;
-                    cursor: pointer;
-                    transition: all 0.2s;
-                    white-space: nowrap;
+                    padding: 8px 16px;
                 }
-
-                .nav-tab:hover {
-                    background: rgba(0, 0, 0, 0.05);
-                    color: var(--primary-color);
-                }
-
+                
                 .nav-tab.active {
-                    background: #e6f2ff;
-                    color: var(--primary-color);
+                    box-shadow: var(--shadow-sm);
                 }
 
                 .content-area {
@@ -380,7 +384,6 @@ const Dashboard = () => {
                     display: flex;
                     flex-direction: column;
                     min-height: 0;
-                    /* Removed internal scrolling */
                 }
 
                 .visualizer-section {
@@ -390,16 +393,16 @@ const Dashboard = () => {
                     padding: 24px;
                     box-shadow: var(--shadow-sm);
                     margin-bottom: 32px;
-                    min-height: 550px;
+                    min-height: 500px;
                 }
 
                 .panels-grid {
                     display: grid;
                     grid-template-columns: repeat(3, 1fr);
-                    gap: 16px;
-                    padding-bottom: 100px; /* Extra space at bottom */
+                    gap: 24px;
+                    padding-bottom: 40px;
                     align-items: stretch;
-                    min-height: 300px; /* Ensure it takes space */
+                    min-height: 300px;
                 }
 
                 .scroll-content-wrapper {
@@ -409,11 +412,14 @@ const Dashboard = () => {
 
                 .empty-state {
                     display: flex;
+                    flex-direction: column;
                     align-items: center;
                     justify-content: center;
                     height: 100%;
-                    color: var(--text-secondary);
-                    font-size: 1.2rem;
+                    color: var(--text-tertiary);
+                    font-size: 1.1rem;
+                    font-weight: 500;
+                    gap: 16px;
                 }
             `}</style>
         </div>
